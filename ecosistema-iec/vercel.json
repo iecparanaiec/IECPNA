@@ -26,7 +26,9 @@
     { "source": "/campus/:path*", "destination": "https://iec-erp.vercel.app/campus/:path*" },
     { "source": "/api/campus/:path*", "destination": "https://iec-erp.vercel.app/api/campus/:path*" },
     { "source": "/relevamiento_femer", "destination": "/relevamiento_femer.html" },
-    { "source": "/hoja_asis_femer", "destination": "/hoja_asis_femer.html" }
+    { "source": "/hoja_asis_femer", "destination": "/hoja_asis_femer.html" },
+    { "source": "/guia_ia_femer", "destination": "/guia_ia_femer.html" },
+    { "source": "/herramientas_ia_femer", "destination": "/herramientas_ia_femer.html" }
   ],
   "redirects": [
     { "source": "/mundo", "destination": "/campus", "permanent": false },

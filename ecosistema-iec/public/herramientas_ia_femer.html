@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herramientas IA FEMER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070B18;
+  --bg2:#0C1328;
+  --panel:rgba(255,255,255,.035);
+  --panel2:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.09);
+  --text:#EEF2FF;
+  --muted:#93A0C0;
+  --dim:#5B6788;
+  --teal:#2DD4BF;
+  --cyan:#38BDF8;
+  --amber:#F59E0B;
+  --rose:#FB7185;
+  --violet:#A78BFA;
+  --ease:cubic-bezier(.16,.84,.24,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden;
+  font-family:'Inter',system-ui,Segoe UI,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+
+/* ---------- fondo vivo ---------- */
+#bg{position:fixed;inset:0;z-index:0}
+.glow{position:fixed;width:1100px;height:1100px;border-radius:50%;filter:blur(140px);opacity:.22;z-index:0;
+  transition:transform 1.6s var(--ease),background 1.6s var(--ease);pointer-events:none}
+.glow.g1{background:var(--teal);left:-300px;top:-400px}
+.glow.g2{background:#3B5BDB;right:-350px;bottom:-450px}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* ---------- escenario 16:9 ---------- */
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;z-index:2;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:112px 140px 120px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:scale(.985);
+  transition:opacity .7s var(--ease),transform .9s var(--ease),visibility 0s .7s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .7s var(--ease),transform .9s var(--ease),visibility 0s}
+
+/* entrada escalonada */
+[data-a]{opacity:0}
+.slide.active [data-a]{animation:enter .9s var(--ease) both;animation-delay:calc(var(--d,0) * 1ms)}
+.slide.active [data-a="fade"]{animation-name:fade}
+.slide.active [data-a="left"]{animation-name:fromLeft}
+.slide.active [data-a="pop"]{animation-name:pop}
+@keyframes enter{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes fromLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+
+/* ---------- tipografía ---------- */
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:21px;letter-spacing:.28em;text-transform:uppercase;color:var(--teal);
+  display:flex;align-items:center;gap:18px;margin-bottom:26px}
+.eyebrow::before{content:"";width:44px;height:2px;background:linear-gradient(90deg,var(--teal),transparent)}
+h1,h2,h3,.disp{font-family:'Space Grotesk',sans-serif;letter-spacing:-.02em}
+h1{font-size:156px;line-height:.95;font-weight:700}
+h2{font-size:74px;line-height:1.04;font-weight:600;max-width:1500px}
+h3{font-size:34px;font-weight:600;line-height:1.15}
+p{font-size:28px;line-height:1.45;color:var(--muted)}
+.grad{background:linear-gradient(100deg,#EEF2FF 0%,var(--teal) 45%,var(--cyan) 75%,var(--violet) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.hl{color:var(--teal)}
+.amb{color:var(--amber)}
+.head{margin-bottom:56px}
+.sub{font-size:30px;color:var(--muted);margin-top:22px;max-width:1300px}
+.foot{margin-top:auto;font-size:22px;color:var(--dim);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+
+/* ---------- componentes ---------- */
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:34px;
+  position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(600px 200px at 0% 0%,rgba(45,212,191,.10),transparent 60%)}
+.chip{display:inline-flex;align-items:center;gap:10px;font-size:20px;font-weight:600;padding:8px 16px;border-radius:999px;
+  background:rgba(45,212,191,.12);color:var(--teal);border:1px solid rgba(45,212,191,.25);white-space:nowrap}
+.chip.amb{background:rgba(245,158,11,.12);color:var(--amber);border-color:rgba(245,158,11,.28)}
+.chip.dim{background:rgba(255,255,255,.05);color:var(--muted);border-color:var(--line)}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* portada */
+.cover-meta{display:flex;gap:70px;margin-top:auto}
+.cover-meta .n{font-family:'Space Grotesk';font-size:84px;font-weight:700;line-height:1;color:var(--text)}
+.cover-meta .l{font-size:22px;color:var(--muted);margin-top:10px;font-family:'JetBrains Mono';letter-spacing:.06em;text-transform:uppercase}
+
+/* cita */
+.quote{font-family:'Space Grotesk';font-size:88px;line-height:1.1;font-weight:500;letter-spacing:-.025em;max-width:1600px}
+.quote .w{display:inline-block;opacity:0;transform:translateY(30px);filter:blur(8px)}
+.slide.active .quote .w{animation:word .8s var(--ease) forwards;animation-delay:calc(var(--i)*55ms + 200ms)}
+@keyframes word{to{opacity:1;transform:none;filter:none}}
+.quote .w.k{color:var(--teal)}
+
+/* puestos */
+.people{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.person{display:flex;flex-direction:column;gap:14px;padding:26px 26px}
+.person .chip{white-space:normal}
+.person .top{display:flex;align-items:center;gap:20px}
+.av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:30px;
+  color:#04121A;background:linear-gradient(135deg,var(--teal),var(--cyan));flex:none}
+.person .nm{font-family:'Space Grotesk';font-size:34px;font-weight:600}
+.person .org{font-size:21px;color:var(--muted)}
+.person .row{font-size:22px;color:var(--muted)}
+.person .row b{color:var(--text);font-weight:500}
+
+/* matriz de dolores */
+.matrix{display:grid;grid-template-columns:230px repeat(6,1fr);row-gap:10px;column-gap:10px;align-items:center}
+.matrix .cell{height:52px}
+.mh{font-size:20px;color:var(--muted);text-align:center;line-height:1.25}
+.mh b{display:block;font-family:'Space Grotesk';font-size:38px;color:var(--text);margin-bottom:4px}
+.mn{font-family:'Space Grotesk';font-size:30px;font-weight:600}
+.cell{height:62px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.025)}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 7px rgba(45,212,191,.14),0 0 26px rgba(45,212,191,.7);opacity:0}
+.slide.active .dot{animation:pop .6s var(--ease) both;animation-delay:calc(var(--d)*1ms)}
+.tot{font-family:'Space Grotesk';font-size:34px;font-weight:700;text-align:center;color:var(--teal)}
+.mtot{font-size:20px;color:var(--dim);font-family:'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em}
+
+/* barras */
+.bars{display:flex;flex-direction:column;gap:20px}
+.bar{display:grid;grid-template-columns:520px 1fr 120px;align-items:center;gap:30px}
+.bar .lb{font-size:25px;color:var(--text)}
+.bar .lb span{color:var(--muted);font-size:21px;display:block}
+.track{position:relative;height:44px;border-radius:12px;background:rgba(255,255,255,.04);overflow:hidden}
+.track .z{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.12)}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:12px;
+  background:linear-gradient(90deg,#3B5BDB,#7C8CF8);transition:width 1.4s var(--ease)}
+.fill.t{background:linear-gradient(90deg,#0E9F8E,var(--teal),#7FF0E0);box-shadow:0 0 30px rgba(45,212,191,.45)}
+.slide.active .fill{width:var(--w);transition-delay:calc(var(--d,0)*1ms)}
+.bar .v{font-family:'Space Grotesk';font-size:40px;font-weight:700;text-align:right}
+.zones{display:grid;grid-template-columns:520px 1fr 120px;gap:30px;margin-bottom:8px}
+.zl{position:relative;height:26px}
+.zl span{position:absolute;transform:translateX(-50%);font-size:18px;color:var(--dim);font-family:'JetBrains Mono'}
+
+/* fórmula */
+.stack{display:flex;height:150px;border-radius:20px;overflow:hidden;gap:6px}
+.seg{display:flex;flex-direction:column;justify-content:center;padding:0 28px;position:relative;transform-origin:left;
+  transform:scaleX(0);transition:transform 1s var(--ease)}
+.slide.active .seg{transform:none;transition-delay:calc(var(--d)*1ms)}
+.seg .p{font-family:'Space Grotesk';font-size:46px;font-weight:700;color:#04121A;line-height:1}
+.seg .t{font-size:21px;color:#062A27;font-weight:600;margin-top:6px}
+.scale{display:grid;grid-template-columns:20fr 20fr 20fr 20fr 20fr;gap:6px;margin-top:22px}
+.sc{padding:20px 22px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.sc .r{font-family:'JetBrains Mono';font-size:20px;color:var(--dim)}
+.sc .n{font-family:'Space Grotesk';font-size:27px;font-weight:600;margin-top:6px}
+.formula{font-family:'JetBrains Mono';font-size:30px;color:var(--text);padding:26px 34px;border-radius:16px;
+  background:rgba(0,0,0,.25);border:1px solid var(--line);margin-top:34px}
+.formula i{font-style:normal;color:var(--teal)}
+
+/* gauge */
+.gaugewrap{display:grid;grid-template-columns:620px 1fr;gap:90px;align-items:center}
+.gauge{position:relative;width:560px;height:560px}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge .bgc{stroke:rgba(255,255,255,.07)}
+.gauge .fg{stroke:url(#gg);stroke-linecap:round;stroke-dasharray:1508;stroke-dashoffset:1508;transition:stroke-dashoffset 2s var(--ease) .3s;
+  filter:drop-shadow(0 0 18px rgba(45,212,191,.6))}
+.slide.active .gauge .fg{stroke-dashoffset:calc(1508 - 1508 * .88)}
+.gauge .ghost{stroke:rgba(124,140,248,.55);stroke-linecap:round;stroke-dasharray:1508;stroke-dashoffset:1508;transition:stroke-dashoffset 1.2s var(--ease)}
+.slide.active .gauge .ghost{stroke-dashoffset:calc(1508 - 1508 * .5)}
+.gauge .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge .big{font-family:'Space Grotesk';font-size:190px;font-weight:700;line-height:.9}
+.gauge .cap{font-size:24px;color:var(--teal);font-family:'JetBrains Mono';letter-spacing:.2em;text-transform:uppercase;margin-top:8px}
+.vs{display:flex;align-items:center;gap:22px;margin:26px 0 40px}
+.vs .a{font-family:'Space Grotesk';font-size:56px;font-weight:700;color:#7C8CF8}
+.vs .b{font-family:'Space Grotesk';font-size:56px;font-weight:700;color:var(--teal)}
+.vs .ar{font-size:44px;color:var(--dim)}
+
+/* dumbbell IIO */
+.db{display:flex;flex-direction:column;gap:12px}
+.dbr{display:grid;grid-template-columns:210px 1fr;align-items:center;gap:26px;height:56px}
+.dbr .nm{font-size:26px;font-family:'Space Grotesk';font-weight:600}
+.dbr.g .nm{color:var(--teal)}
+.dbt{position:relative;height:62px}
+.band{position:absolute;top:-6px;bottom:-6px}
+.dbline{position:absolute;top:29px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--amber),var(--teal));
+  transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease)}
+.slide.active .dbline{transform:none;transition-delay:calc(var(--d)*1ms + 300ms)}
+.pt{position:absolute;top:31px;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%}
+.pt.h{background:var(--amber);box-shadow:0 0 18px rgba(245,158,11,.7)}
+.pt.m{background:var(--teal);box-shadow:0 0 22px rgba(45,212,191,.8);opacity:0;transition:opacity .4s}
+.slide.active .pt.m{opacity:1;transition-delay:calc(var(--d)*1ms + 1300ms)}
+.pt .lab{position:absolute;top:-38px;left:50%;transform:translateX(-50%);font-family:'Space Grotesk';font-weight:700;font-size:24px;white-space:nowrap}
+.pt.h .lab{color:var(--amber)}
+.pt.m .lab{color:var(--teal)}
+.lvls{display:grid;grid-template-columns:210px 1fr;gap:26px;margin-top:6px}
+.lvlax{position:relative;height:34px}
+.lvlax span{position:absolute;font-size:18px;color:var(--dim);font-family:'JetBrains Mono';transform:translateX(-50%);white-space:nowrap}
+
+/* horas */
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.hcell{padding:38px 34px}
+.hcell .n{font-family:'Space Grotesk';font-size:136px;font-weight:700;line-height:.9;letter-spacing:-.04em}
+.hcell .n small{font-size:52px;color:var(--muted);margin-left:6px}
+.hcell .l{font-size:23px;margin-top:16px;color:var(--muted)}
+.hbar{display:flex;height:70px;border-radius:16px;overflow:hidden;margin-top:56px;background:rgba(255,255,255,.04)}
+.hb{height:100%;display:flex;align-items:center;padding-left:24px;font-size:22px;font-weight:600;white-space:nowrap;
+  transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease)}
+.slide.active .hb{transform:none;transition-delay:calc(var(--d)*1ms)}
+.hb.keep{background:rgba(124,140,248,.35);color:#E0E5FF}
+.hb.hv{background:linear-gradient(90deg,#0E9F8E,var(--teal));color:#04121A}
+.hb.rest{background:rgba(45,212,191,.35);color:#D8FFF8}
+.warn{display:flex;gap:20px;align-items:flex-start;margin-top:40px;padding:24px 30px;border-radius:16px;
+  background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25)}
+.warn p{font-size:24px;color:#F5D7A6}
+
+/* herramientas */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.tool{display:flex;flex-direction:column;gap:10px;padding:26px 30px}
+.tool .L{font-family:'Space Grotesk';font-size:54px;font-weight:700;line-height:.9;color:var(--teal);opacity:.9}
+.tool.star{border-color:rgba(45,212,191,.45);box-shadow:0 0 0 1px rgba(45,212,191,.2),0 30px 80px -30px rgba(45,212,191,.45)}
+.tool .w{font-family:'JetBrains Mono';font-size:20px;color:var(--muted)}
+.avs{display:flex;margin-top:auto;padding-top:6px}
+.avs .av{width:46px;height:46px;font-size:17px;margin-right:-8px;border:3px solid var(--bg2)}
+.person .av{font-size:26px}
+
+/* lo construido */
+.built{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.bcard{display:flex;flex-direction:column;gap:8px;padding:20px 22px}
+.bcard .hd{display:flex;align-items:center;gap:14px}
+.bcard .av{width:52px;height:52px;font-size:21px}
+.bcard .who{font-size:20px;color:var(--muted);font-family:'JetBrains Mono'}
+.bcard h3{font-size:25px;padding-right:46px}
+.bcard .tl2{position:absolute;top:22px;right:24px;font-family:'Space Grotesk';font-weight:700;font-size:30px;color:rgba(45,212,191,.55)}
+.bcard .ds{font-size:20px;line-height:1.4;color:var(--muted)}
+.bcard .nx{font-size:19px;color:var(--text);margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.bcard .nx b{color:var(--teal);font-weight:600}
+.bcard .chip{white-space:normal;font-size:18px;padding:6px 12px;align-self:flex-start}
+.legend{display:flex;gap:28px;margin-top:22px;font-size:20px;color:var(--muted)}
+
+/* matriz impacto esfuerzo */
+.mx{display:grid;grid-template-columns:1080px 1fr;gap:70px}
+.plot{position:relative;height:620px;margin-top:30px;border-left:2px solid rgba(255,255,255,.18);border-bottom:2px solid rgba(255,255,255,.18)}
+.q{position:absolute;width:50%;height:50%;padding:22px 26px;font-family:'JetBrains Mono';font-size:19px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.q.qw{left:0;top:0;background:rgba(45,212,191,.06);color:var(--teal)}
+.q.ga{right:0;top:0;background:rgba(124,140,248,.06);color:#9AA6FF;text-align:right}
+.q.bi{left:0;bottom:0}
+.q.ev{right:0;bottom:0;text-align:right}
+.bub{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:12px}
+.bub .c{width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:28px;color:#04121A;
+  background:var(--teal);box-shadow:0 0 30px rgba(45,212,191,.45)}
+.bub.p .c{background:#7C8CF8;box-shadow:0 0 30px rgba(124,140,248,.45)}
+.bub .t{font-size:21px;color:var(--text);white-space:nowrap;background:rgba(7,11,24,.7);padding:4px 10px;border-radius:8px}
+.axl{position:absolute;font-family:'JetBrains Mono';font-size:19px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.list{display:flex;flex-direction:column;gap:22px}
+.li{display:flex;gap:18px;align-items:flex-start}
+.li .k{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:24px;color:#04121A;background:var(--teal)}
+.li .k.p{background:#7C8CF8}
+.li p{font-size:23px;line-height:1.35}
+.li p b{color:var(--text);font-weight:600}
+
+/* línea de estaciones */
+.tl{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:18px;margin-top:20px}
+.tl .rail{position:absolute;left:3%;right:3%;top:44px;height:3px;background:rgba(255,255,255,.08);border-radius:3px}
+.tl .prog{position:absolute;left:3%;top:44px;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--cyan));
+  box-shadow:0 0 18px rgba(45,212,191,.7);transition:width 2.4s var(--ease) .3s}
+.slide.active .tl .prog{width:94%}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.node{width:90px;height:90px;border-radius:50%;display:grid;place-items:center;font-family:'Space Grotesk';font-size:40px;font-weight:700;
+  background:var(--bg2);border:2px solid rgba(45,212,191,.5);color:var(--teal);z-index:1}
+.st.done .node{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--dim)}
+.st.now .node{background:var(--teal);color:#04121A;box-shadow:0 0 0 10px rgba(45,212,191,.15),0 0 40px rgba(45,212,191,.8)}
+.st .nm{font-family:'JetBrains Mono';font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--text)}
+.st.done .nm{color:var(--dim)}
+.st .tx{font-size:21px;line-height:1.38;color:var(--muted)}
+.st .here{position:absolute;top:-46px;font-family:'JetBrains Mono';font-size:17px;color:var(--teal);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.teams{display:flex;gap:22px;margin-top:auto}
+.team{flex:1;padding:22px 26px}
+.team b{font-family:'Space Grotesk';font-size:24px;color:var(--teal)}
+.team p{font-size:21px;margin-top:6px}
+
+/* acuerdos */
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
+.rule{display:flex;gap:28px;padding:38px}
+.ic{flex:none;width:76px;height:76px;border-radius:20px;display:grid;place-items:center;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.3)}
+.ic svg{width:38px;height:38px;stroke:var(--teal);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rule p{font-size:24px;margin-top:10px}
+
+/* cierre */
+.measure{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:60px}
+.ms{padding:34px}
+.ms .n{font-family:'Space Grotesk';font-size:72px;font-weight:700;color:var(--teal);line-height:1}
+.ms p{font-size:26px;color:var(--text);margin-top:16px}
+
+/* ---------- UI ---------- */
+#ui{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:18px;padding:18px 26px;
+  opacity:.25;transition:opacity .3s}
+#ui:hover{opacity:1}
+#dots{display:flex;gap:8px;flex:1}
+#dots button{flex:1;height:5px;border:0;border-radius:4px;background:rgba(255,255,255,.14);cursor:pointer;transition:background .3s}
+#dots button.on{background:var(--teal)}
+#dots button.past{background:rgba(45,212,191,.4)}
+#count{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);min-width:64px;text-align:right}
+#hint{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim)}
+#notes{position:fixed;left:50%;bottom:54px;transform:translateX(-50%) translateY(20px);width:min(900px,90vw);z-index:6;
+  background:rgba(12,19,40,.94);border:1px solid var(--line);border-radius:14px;padding:18px 22px;font-size:16px;line-height:1.5;
+  color:#C9D3E6;opacity:0;pointer-events:none;transition:.3s;backdrop-filter:blur(10px)}
+#notes.on{opacity:1;transform:translateX(-50%)}
+#notes b{color:var(--teal);font-family:'JetBrains Mono';font-size:12px;letter-spacing:.15em;text-transform:uppercase;display:block;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+.k{display:block;font-family:'JetBrains Mono',monospace;font-size:21px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+.th{display:flex;align-items:center;gap:40px;margin-bottom:44px}
+.th h2{font-size:80px}
+.tn{font-family:'Space Grotesk';font-weight:700;font-size:170px;line-height:.8;color:var(--teal);min-width:130px;letter-spacing:-.05em}
+.tq{font-size:32px;margin-top:12px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:30px;min-height:500px}
+.tl1{display:grid;grid-template-rows:1fr 1fr;gap:26px}
+.tg .card p{font-size:35px;line-height:1.36;color:var(--text)}
+.hoy .k{color:var(--amber)}
+.hoy{border-color:rgba(245,158,11,.3)}
+.con{border-color:rgba(45,212,191,.4)}
+.pr{background:rgba(0,0,0,.3)}
+.pr .k{color:var(--violet)}
+.ojo{margin-top:30px;font-size:26px;color:var(--muted)} .ojo b{color:var(--amber);font-weight:600}
+.c4{display:grid;grid-template-columns:1fr 1fr;gap:30px} .c3{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.c4 .card{padding:48px 44px;min-height:270px}.c3 .card{padding:48px 44px;min-height:400px}
+.c4 h3,.c3 h3{font-size:44px;margin-bottom:16px}
+.c4 p,.c3 p{font-size:34px} .c3 p b{color:var(--text);font-weight:600}
+.pn{font-family:'Space Grotesk';font-size:110px;font-weight:700;line-height:.9;color:var(--teal);margin-bottom:22px}
+.top10{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:16px 26px}
+.it{display:flex;align-items:center;gap:28px;padding:17px 28px}
+.it span{font-family:'Space Grotesk';font-size:54px;font-weight:700;color:var(--teal);width:70px;line-height:1}
+.it b{font-family:'Space Grotesk';font-size:34px;font-weight:600} .it p{font-size:25px;line-height:1.3}
+.els{display:flex;flex-direction:column;gap:14px}
+.el{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;padding:17px 28px;border-radius:18px;background:var(--panel2);border:1px solid var(--line)}
+.el p{font-size:32px;color:var(--text);display:flex;align-items:center;gap:22px}
+.el i{font-style:normal;font-family:'Space Grotesk';font-weight:700;font-size:30px;width:56px;height:56px;border-radius:15px;display:grid;place-items:center;background:var(--amber);color:#1A1204}
+.el span{font-size:36px;color:var(--dim)} .el b{font-size:32px;font-weight:600;color:var(--teal)}
+.measure .ms p{font-size:29px}
+
+.ag{display:grid;grid-template-columns:1.42fr 1fr;gap:34px;flex:1;min-height:0;align-items:start;margin-top:10px}
+.ps{list-style:none;display:flex;flex-direction:column;gap:12px}.ps li{display:flex;gap:22px;align-items:center;padding:12px 24px;border-radius:18px;background:var(--panel2);border:1px solid var(--line)}.ps i{font-style:normal;flex:none;width:54px;height:54px;border-radius:15px;display:grid;place-items:center;background:var(--teal);color:#04121A;font:700 30px 'Space Grotesk'}.ps p{font-size:29px;line-height:1.28;color:var(--text)}.ps b{color:var(--teal);font-weight:600}
+.ac{display:flex;flex-direction:column;gap:20px}.ac .card{padding:24px 28px}.ac .k{font-size:19px;margin-bottom:9px}.ac p,.ac li{font-size:27px;line-height:1.32;color:var(--text)}.ac ul{list-style:none}.ac b{color:var(--teal);font-weight:600}
+.res{border-color:rgba(167,139,250,.5);cursor:pointer}.res .k{color:var(--violet)}.res p{filter:blur(13px);opacity:.5;transition:.3s;user-select:none}.res em{position:absolute;left:0;right:0;top:56%;text-align:center;font-style:normal;font-size:25px;font-weight:600;color:var(--text)}.res.ver p{filter:none;opacity:1}.res.ver em{display:none}
+.dif .card p{display:flex;gap:18px;align-items:baseline;font-size:32px;color:var(--text);padding:13px 0;border-top:1px solid var(--line)}.dif p b{color:var(--teal)!important;min-width:34px}.dif p span{margin-left:auto;font-size:25px;color:var(--muted);white-space:nowrap}
+
+.tq b{color:var(--text);font-weight:600} .tq b.hl{color:var(--teal)}
+.c4 .card{padding:34px 40px;min-height:300px} .c4 .pn{font-size:64px;margin-bottom:12px}
+.ms1{padding-top:70px;padding-bottom:70px} .ms1 .th{margin-bottom:20px} .ms1 .tn{font-size:140px}
+.mw{flex:1;display:flex;align-items:center;min-height:0} .mapa{width:1640px;display:block;overflow:visible}
+.mt{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;font:500 25px/1.18 Inter,sans-serif;color:#EEF2FF}
+.mv{fill:none;stroke:#7C89AB;stroke-width:3} .mf{font:700 19px 'Space Grotesk';fill:#1A1204;text-anchor:middle} .mi{font:700 23px 'Space Grotesk';fill:#04121A;text-anchor:middle} .mn2{font:600 23px Inter;fill:#EEF2FF;text-anchor:middle}
+.imp{display:grid;grid-template-columns:1.55fr 1.12fr 1fr 1.05fr;gap:20px;margin-top:20px}
+.imp .card{padding:24px 26px} .imp .k{font-size:18px;letter-spacing:.08em;margin-bottom:10px} .imp .k sup{font-size:18px}
+.imp .qh p{font-size:29px;line-height:1.3;color:var(--text)}
+.me b{font-family:'Space Grotesk';font-size:49px;font-weight:700;white-space:nowrap;display:block;line-height:1.1} .me p{font-size:24px;line-height:1.25;margin-top:8px}
+.pie{font-size:22px;color:var(--muted);margin-top:16px}
+.tb{width:100%;border-collapse:collapse;font-size:28px} .tb th{font:500 20px 'JetBrains Mono';color:var(--muted);text-align:left;padding:8px 14px} .tb td{padding:11px 14px;border-top:1px solid var(--line);white-space:nowrap} .tb b{font-weight:600} .mu{color:var(--muted)}
+</style></head>
+<body>
+<canvas id="bg"></canvas>
+<div class="glow g1"></div><div class="glow g2"></div>
+<div class="grain"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7C89AB"/></marker>
+    <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0E9F8E"/><stop offset=".6" stop-color="#2DD4BF"/><stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<main id="stage">
+<section class="slide" style="justify-content:center" data-notes="Todas las herramientas tienen una versión gratis. Los planes y topes se revisaron en diciembre de 2026 y pueden cambiar.">
+  <div class="eyebrow" data-a style="--d:100">Experto en IA Nivel I · Comisión FEMER</div>
+  <h1 data-a style="--d:250;font-size:146px"><span class="grad">10 herramientas</span><br>de IA gratis para<br>tus procesos</h1>
+  <p class="sub" data-a style="--d:500;font-size:36px">Elegidas a partir de los TP que entregaron.</p>
+</section>
+<section class="slide" data-notes="No es una lista genérica de internet. Cada herramienta responde a un proceso que alguien de este grupo describió y dibujó.">
+  <div class="head"><div class="eyebrow" data-a>De dónde salen</div><h2 data-a style="--d:120">Las elegimos con <span class="hl">el relevamiento de sus TP</span></h2></div>
+  <div class="c4">
+    <div class="card" data-a style="--d:250"><div class="pn">1</div><h3>Leímos sus TP</h3><p>El inventario de procesos de cada puesto y los mapas AS-IS que dibujaron.</p></div>
+    <div class="card" data-a style="--d:370"><div class="pn">2</div><h3>Buscamos qué traba</h3><p>Lo que más aparece: carga manual, tareas repetitivas y papel.</p></div>
+    <div class="card" data-a style="--d:490"><div class="pn">3</div><h3>Ubicamos el paso</h3><p>En qué parte exacta del mapa puede entrar una herramienta.</p></div>
+    <div class="card" data-a style="--d:610"><div class="pn">4</div><h3>Elegimos gratis</h3><p>Solo herramientas que pueden probar hoy, sin pagar.</p></div>
+  </div>
+</section>
+<section class="slide" data-notes="Panorama: cada herramienta con el proceso del TP que le corresponde.">
+  <div class="head" style="margin-bottom:40px"><div class="eyebrow" data-a>El top 10</div><h2 data-a style="--d:120">Cada herramienta, con <span class="hl">un proceso de los TP</span></h2></div>
+  <div class="top10"><div class="card it" data-a style="--d:200"><span>1</span><div><b>Google AI Studio</b><p>Recibir y controlar pedidos médicos</p></div></div><div class="card it" data-a style="--d:260"><span>2</span><div><b>Gemini + Apps Script</b><p>Armar padrones para las obras sociales</p></div></div><div class="card it" data-a style="--d:320"><span>3</span><div><b>Gem de Gemini</b><p>Responder consultas sobre el sistema</p></div></div><div class="card it" data-a style="--d:380"><span>4</span><div><b>ChatGPT</b><p>Gestionar reclamos por débitos</p></div></div><div class="card it" data-a style="--d:440"><span>5</span><div><b>Claude</b><p>Actualizar los valores de un convenio</p></div></div><div class="card it" data-a style="--d:500"><span>6</span><div><b>Canva</b><p>Armar el boletín para los socios</p></div></div><div class="card it" data-a style="--d:560"><span>7</span><div><b>Gemini + filtros de Gmail</b><p>Revisar y derivar el correo diario</p></div></div><div class="card it" data-a style="--d:620"><span>8</span><div><b>Microsoft Copilot</b><p>Hacer la conciliación bancaria del mes</p></div></div><div class="card it" data-a style="--d:680"><span>9</span><div><b>Power Automate Desktop</b><p>Cargar órdenes de pago en Tango</p></div></div><div class="card it" data-a style="--d:740"><span>10</span><div><b>Gemini Notebook</b><p>Facturar cirugías y prácticas de internación</p></div></div></div>
+</section>
+<section class="slide" data-notes="Hipótesis del curso: se libera el 55 por ciento del tiempo, pero solo en los pasos donde entra la herramienta. Los pasos repetitivos o manuales pesan el doble. El IIO usa la misma escala del formulario de relevamiento. Todo se confirma midiendo antes y después.">
+  <div class="head"><div class="eyebrow" data-a>Cómo leer los números</div><h2 data-a style="--d:120">Son <span class="amb">estimaciones</span>: se confirman midiendo</h2></div>
+  <div class="c3">
+    <div class="card" data-a style="--d:250"><h3 class="hl">Tiempo</h3><p>Partimos de las horas que pusieron en el TP. Suponemos que se libera el <b>55 %</b> del tiempo, solo en los pasos marcados <b>IA</b>.</p></div>
+    <div class="card" data-a style="--d:390"><h3 style="color:var(--cyan)">Eficiencia</h3><p>Cuánto más trabajo se puede hacer en el mismo tiempo, con la herramienta en marcha.</p></div>
+    <div class="card" data-a style="--d:530"><h3 style="color:var(--violet)">IIO</h3><p>La madurez del proceso, de 0 a 100: si está escrito, digitalizado, automatizado, con IA y con indicadores.</p></div>
+  </div>
+</section>
+<section class="slide ms1" data-notes="Entra en 3 de 5 pasos. Ahorro estimado: 28 por ciento. IIO hoy, D1 a D5: [0, 2, 0, 0, 1]; con la herramienta: [2, 2, 2, 4, 2]. Son estimaciones nuestras a partir del mapa: validarlas con quien hace el proceso.">
+  <div class="th"><span class="tn" data-a="pop">1</span><div><h2 data-a style="--d:80">Google AI Studio</h2><p class="tq" data-a style="--d:160">Proceso del TP: <b>Recibir y controlar pedidos médicos</b></p></div></div>
+  <div class="mw" data-a="fade" style="--d:300"><svg class="mapa" viewBox="0 0 1640 330" style="height:330px"><path d="M960.5 180.0V202.0" class="mv" marker-end="url(#fa)"/><path d="M843.0 270H679.5V170.0" class="mv" marker-end="url(#fa)"/><path d="M1359.0 100H1402.0" class="mv" marker-end="url(#fa)"/><path d="M1090.0 100H1121.0" class="mv" marker-end="url(#fa)"/><path d="M797.0 100H828.0" class="mv" marker-end="url(#fa)"/><path d="M516.0 100H559.0" class="mv" marker-end="url(#fa)"/><path d="M235.0 100H278.0" class="mv" marker-end="url(#fa)"/><text x="1107.0" y="86" class="mn2">Sí</text><rect x="0.0" y="34.0" width="235.0" height="132" rx="66.0" fill="rgba(255,255,255,.04)" stroke="#F59E0B" stroke-width="2.5"/><foreignObject x="34.0" y="34.0" width="167.0" height="132"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Llega un pedido médico</div></foreignObject><rect x="281.0" y="34.0" width="235.0" height="132" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="291.0" y="34.0" width="215.0" height="132"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Recibo la foto o el papel</div></foreignObject><g><circle cx="498.0" cy="166.0" r="16" fill="#F59E0B"/><text x="498.0" y="173.0" class="mf">P</text></g><rect x="562.0" y="34.0" width="235.0" height="132" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="572.0" y="34.0" width="215.0" height="132"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Controlo afiliado, código y prestador</div></foreignObject><g><rect x="645.5" y="17.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="679.5" y="42.0" class="mi">IA</text></g><path d="M960.5 20.0L1090.0 100L960.5 180.0L831.0 100Z" fill="rgba(45,212,191,.22)" stroke="#38BDF8" stroke-width="4"/><foreignObject x="877.0" y="34.0" width="167.0" height="132"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">¿Está completo?</div></foreignObject><g><rect x="926.5" y="4.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="960.5" y="29.0" class="mi">IA</text></g><rect x="1124.0" y="34.0" width="235.0" height="132" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="1134.0" y="34.0" width="215.0" height="132"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Lo cargo en el sistema</div></foreignObject><g><circle cx="1341.0" cy="166.0" r="16" fill="#F59E0B"/><text x="1341.0" y="173.0" class="mf">M</text></g><rect x="1405.0" y="34.0" width="235.0" height="132" rx="66.0" fill="rgba(255,255,255,.04)" stroke="#2DD4BF" stroke-width="2.5"/><foreignObject x="1439.0" y="34.0" width="167.0" height="132"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Orden de autorización</div></foreignObject><text x="986.5" y="188.0" class="mn2">No</text><rect x="1092.0" y="253" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="1126.0" y="278" class="mi">IA</text><rect x="843.0" y="214.0" width="235.0" height="112" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="2.5"/><foreignObject x="853.0" y="214.0" width="215.0" height="112"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Pido lo que falta</div></foreignObject><g><circle cx="1060.0" cy="326.0" r="16" fill="#F59E0B"/><text x="1060.0" y="333.0" class="mf">E</text></g></svg></div>
+  <div class="imp">
+    <div class="card qh" data-a style="--d:450"><span class="k">Qué hace ahí</span><p>Lee la foto del pedido, avisa qué falta y redacta el mensaje para pedirlo.</p></div>
+    <div class="card me" data-a style="--d:550"><span class="k">Tiempo por mes</span><b>50 → 36 h</b><p>ahorra 14 h</p></div>
+    <div class="card me" data-a style="--d:650"><span class="k">Eficiencia</span><b>+38 %</b><p>más trabajo en el mismo tiempo</p></div>
+    <div class="card me" data-a style="--d:750"><span class="k">IIO</span><b>12 → 48</b><p>Manual → IA aplicada</p></div>
+  </div>
+  <p class="pie" data-a="fade" style="--d:900">Valores estimados.</p>
+</section>
+<section class="slide ms1" data-notes="Resultado esperado: A está completo. En B falta el código. En C faltan el número de afiliado y el prestador.">
+  <div class="th"><span class="tn" data-a="pop">1</span><div><h2 data-a style="--d:80">Manos a la obra</h2><p class="tq" data-a style="--d:160">Google AI Studio · <b class="hl">aistudio.google.com</b> · 25 minutos</p></div></div>
+  <div class="ag">
+    <ol class="ps"><li data-a="left" style="--d:220"><i>1</i><p>Entrá a <b>aistudio.google.com/apps</b> con tu cuenta de Google.</p></li><li data-a="left" style="--d:310"><i>2</i><p>Pegá el pedido en el cuadro para describir tu app y ejecutalo.</p></li><li data-a="left" style="--d:400"><i>3</i><p>Esperá unos minutos: la app aparece a la derecha.</p></li><li data-a="left" style="--d:490"><i>4</i><p>Subí <b>pedido-A.png</b> y leé la respuesta.</p></li><li data-a="left" style="--d:580"><i>5</i><p>Repetí con <b>pedido-B</b> y <b>pedido-C</b>.</p></li><li data-a="left" style="--d:670"><i>6</i><p>Pedile un cambio en el chat: «Mostrá en rojo lo que falta».</p></li></ol>
+    <div class="ac">
+      <div class="card" data-a style="--d:300"><span class="k">Archivos de la guía</span><ul><li>pedido-A.png</li><li>pedido-B.png</li><li>pedido-C.png</li></ul></div>
+      <div class="card hoy" data-a style="--d:420"><span class="k">Tené en cuenta</span><p>En la versión gratis no cargues pedidos reales: usá ejemplos inventados.</p></div>
+      <div class="card res" data-a style="--d:540"><span class="k">Tiene que dar</span><p><b>A</b> está completo. En <b>B</b> falta el código. En <b>C</b> faltan el número de afiliado y el prestador.</p><em>Tecla R o clic para ver</em></div>
+    </div>
+  </div>
+</section>
+<section class="slide ms1" data-notes="Entra en 3 de 5 pasos. Ahorro estimado: 39 por ciento. IIO hoy, D1 a D5: [1, 4, 0, 0, 1]; con la herramienta: [2, 4, 3, 2, 2]. Son estimaciones nuestras a partir del mapa: validarlas con quien hace el proceso.">
+  <div class="th"><span class="tn" data-a="pop">2</span><div><h2 data-a style="--d:80">Gemini + Apps Script</h2><p class="tq" data-a style="--d:160">Proceso del TP: <b>Armar padrones para las obras sociales</b></p></div></div>
+  <div class="mw" data-a="fade" style="--d:300"><svg class="mapa" viewBox="0 0 1640 226" style="height:226px"><path d="M1399.142857142857 112H1442.142857142857" class="mv" marker-end="url(#fa)"/><path d="M1158.2857142857142 112H1201.2857142857142" class="mv" marker-end="url(#fa)"/><path d="M917.4285714285714 112H960.4285714285714" class="mv" marker-end="url(#fa)"/><path d="M676.5714285714286 112H719.5714285714286" class="mv" marker-end="url(#fa)"/><path d="M435.7142857142857 112H478.7142857142857" class="mv" marker-end="url(#fa)"/><path d="M194.85714285714286 112H237.85714285714286" class="mv" marker-end="url(#fa)"/><rect x="0.0" y="33.0" width="194.85714285714286" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#F59E0B" stroke-width="2.5"/><foreignObject x="22.0" y="33.0" width="150.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">La obra social pide el padrón</div></foreignObject><rect x="240.85714285714286" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="250.85714285714286" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Descargo el listado del sistema</div></foreignObject><rect x="481.7142857142857" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="491.7142857142857" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Filtro y edito para cada obra social</div></foreignObject><g><circle cx="658.5714285714286" cy="191.0" r="16" fill="#F59E0B"/><text x="658.5714285714286" y="198.0" class="mf">M</text></g><g><rect x="545.1428571428571" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="579.1428571428571" y="41.0" class="mi">IA</text></g><rect x="722.5714285714286" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="732.5714285714286" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Controlo y completo</div></foreignObject><rect x="963.4285714285714" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="973.4285714285714" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Unifico los listados</div></foreignObject><g><circle cx="1140.2857142857142" cy="191.0" r="16" fill="#F59E0B"/><text x="1140.2857142857142" y="198.0" class="mf">M</text></g><g><rect x="1026.857142857143" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="1060.857142857143" y="41.0" class="mi">IA</text></g><rect x="1204.2857142857142" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="1214.2857142857142" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Preparo cada mail</div></foreignObject><g><rect x="1267.7142857142856" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="1301.7142857142856" y="41.0" class="mi">IA</text></g><rect x="1445.142857142857" y="33.0" width="194.85714285714286" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#2DD4BF" stroke-width="2.5"/><foreignObject x="1467.142857142857" y="33.0" width="150.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Padrón enviado</div></foreignObject></svg></div>
+  <div class="imp">
+    <div class="card qh" data-a style="--d:450"><span class="k">Qué hace ahí</span><p>Un botón arma el padrón de cada obra social con su formato y deja el mail en borradores.</p></div>
+    <div class="card me" data-a style="--d:550"><span class="k">Tiempo por mes<sup>*</sup></span><b>75 → 46 h</b><p>ahorra 29 h</p></div>
+    <div class="card me" data-a style="--d:650"><span class="k">Eficiencia</span><b>+65 %</b><p>más trabajo en el mismo tiempo</p></div>
+    <div class="card me" data-a style="--d:750"><span class="k">IIO</span><b>24 → 52</b><p>Digitalización → IA aplicada</p></div>
+  </div>
+  <p class="pie" data-a="fade" style="--d:900">Valores estimados. * Tiempo declarado en el TP, a confirmar midiendo.</p>
+</section>
+<section class="slide ms1" data-notes="Resultado esperado: Tres borradores con su archivo: OS Litoral 9 prestadores, OS Norte 12 y OS Río 15.">
+  <div class="th"><span class="tn" data-a="pop">2</span><div><h2 data-a style="--d:80">Manos a la obra</h2><p class="tq" data-a style="--d:160">Gemini + Apps Script · <b class="hl">gemini.google.com  +  script.google.com</b> · 35 minutos</p></div></div>
+  <div class="ag">
+    <ol class="ps"><li data-a="left" style="--d:220"><i>1</i><p>Subí <b>padron.xlsx</b> a Drive y abrilo con Hojas de cálculo. Después: Archivo → Guardar como Hojas de cálculo de Google.</p></li><li data-a="left" style="--d:310"><i>2</i><p>En la hoja «Destinos», poné <b>tu mail</b> en las tres filas.</p></li><li data-a="left" style="--d:400"><i>3</i><p>Pegá el pedido en <b>gemini.google.com</b> y copiá el código.</p></li><li data-a="left" style="--d:490"><i>4</i><p>En la planilla: <b>Extensiones → Apps Script</b>. Borrá lo que haya, pegá el código y guardá.</p></li><li data-a="left" style="--d:580"><i>5</i><p>Tocá <b>Ejecutar</b> y autorizá tu propio programa.</p></li><li data-a="left" style="--d:670"><i>6</i><p>Abrí los borradores de Gmail. Si da error, pegáselo a Gemini.</p></li></ol>
+    <div class="ac">
+      <div class="card" data-a style="--d:300"><span class="k">Archivos de la guía</span><ul><li>padron.xlsx</li></ul></div>
+      <div class="card hoy" data-a style="--d:420"><span class="k">Tené en cuenta</span><p>Probalo con una copia de la planilla y dos obras sociales.</p></div>
+      <div class="card res" data-a style="--d:540"><span class="k">Tiene que dar</span><p>Tres borradores con su archivo: <b>OS Litoral 9</b> prestadores, <b>OS Norte 12</b> y <b>OS Río 15</b>.</p><em>Tecla R o clic para ver</em></div>
+    </div>
+  </div>
+</section>
+<section class="slide ms1" data-notes="Entra en 1 de 4 pasos. Ahorro estimado: 22 por ciento. IIO hoy, D1 a D5: [1, 4, 0, 0, 1]; con la herramienta: [2, 4, 0, 4, 2]. Son estimaciones nuestras a partir del mapa: validarlas con quien hace el proceso.">
+  <div class="th"><span class="tn" data-a="pop">3</span><div><h2 data-a style="--d:80">Gem de Gemini</h2><p class="tq" data-a style="--d:160">Proceso del TP: <b>Responder consultas sobre el sistema</b></p></div></div>
+  <div class="mw" data-a="fade" style="--d:300"><svg class="mapa" viewBox="0 0 1640 226" style="height:226px"><path d="M1359.0 112H1402.0" class="mv" marker-end="url(#fa)"/><path d="M1078.0 112H1121.0" class="mv" marker-end="url(#fa)"/><path d="M797.0 112H840.0" class="mv" marker-end="url(#fa)"/><path d="M516.0 112H559.0" class="mv" marker-end="url(#fa)"/><path d="M235.0 112H278.0" class="mv" marker-end="url(#fa)"/><rect x="0.0" y="33.0" width="235.0" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#F59E0B" stroke-width="2.5"/><foreignObject x="34.0" y="33.0" width="167.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Llega una consulta por mail o WhatsApp</div></foreignObject><rect x="281.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="291.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Leo qué necesita</div></foreignObject><rect x="562.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="572.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Lo reviso en el sistema</div></foreignObject><rect x="843.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="853.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Lo gestiono con el área</div></foreignObject><rect x="1124.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="1134.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Escribo la respuesta</div></foreignObject><g><circle cx="1341.0" cy="191.0" r="16" fill="#F59E0B"/><text x="1341.0" y="198.0" class="mf">R</text></g><g><rect x="1207.5" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="1241.5" y="41.0" class="mi">IA</text></g><rect x="1405.0" y="33.0" width="235.0" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#2DD4BF" stroke-width="2.5"/><foreignObject x="1439.0" y="33.0" width="167.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Consulta resuelta</div></foreignObject></svg></div>
+  <div class="imp">
+    <div class="card qh" data-a style="--d:450"><span class="k">Qué hace ahí</span><p>Redacta la respuesta con tus instructivos y el tono de la institución. Vos la revisás y la enviás.</p></div>
+    <div class="card me" data-a style="--d:550"><span class="k">Tiempo por mes<sup>*</sup></span><b>88 → 68 h</b><p>ahorra 19 h</p></div>
+    <div class="card me" data-a style="--d:650"><span class="k">Eficiencia</span><b>+28 %</b><p>más trabajo en el mismo tiempo</p></div>
+    <div class="card me" data-a style="--d:750"><span class="k">IIO</span><b>24 → 48</b><p>Digitalización → IA aplicada</p></div>
+  </div>
+  <p class="pie" data-a="fade" style="--d:900">Valores estimados. * Tiempo declarado en el TP, a confirmar midiendo.</p>
+</section>
+<section class="slide ms1" data-notes="Resultado esperado: 1: sí, hasta 48 horas, desde Mis validaciones. 2: el enlace venció a las 24 horas, hay que pedir otro. 3: «Lo consulto y te respondo», porque no está en el instructivo.">
+  <div class="th"><span class="tn" data-a="pop">3</span><div><h2 data-a style="--d:80">Manos a la obra</h2><p class="tq" data-a style="--d:160">Gem de Gemini · <b class="hl">gemini.google.com</b> · 20 minutos</p></div></div>
+  <div class="ag">
+    <ol class="ps"><li data-a="left" style="--d:220"><i>1</i><p>En <b>gemini.google.com</b>, abrí el menú y tocá <b>Gems → Nueva Gem</b>.</p></li><li data-a="left" style="--d:310"><i>2</i><p>Nombre: «Soporte a prestadores». Pegá las instrucciones.</p></li><li data-a="left" style="--d:400"><i>3</i><p>En la sección de archivos, subí <b>instructivo-validador.pdf</b>.</p></li><li data-a="left" style="--d:490"><i>4</i><p>Tocá <b>Guardar</b> y abrí tu Gem.</p></li><li data-a="left" style="--d:580"><i>5</i><p>Pegá las tres consultas, de a una.</p></li><li data-a="left" style="--d:670"><i>6</i><p>Si una respuesta no te gusta, corregí las instrucciones y probá otra vez.</p></li></ol>
+    <div class="ac">
+      <div class="card" data-a style="--d:300"><span class="k">Archivos de la guía</span><ul><li>instructivo-validador.pdf</li></ul></div>
+      <div class="card hoy" data-a style="--d:420"><span class="k">Tené en cuenta</span><p>Leé siempre la respuesta antes de mandarla.</p></div>
+      <div class="card res" data-a style="--d:540"><span class="k">Tiene que dar</span><p><b>1:</b> sí, hasta 48 horas, desde Mis validaciones. <b>2:</b> el enlace venció a las 24 horas, hay que pedir otro. <b>3:</b> «Lo consulto y te respondo», porque no está en el instructivo.</p><em>Tecla R o clic para ver</em></div>
+    </div>
+  </div>
+</section>
+<section class="slide ms1" data-notes="Entra en 2 de 5 pasos. Ahorro estimado: 24 por ciento. IIO hoy, D1 a D5: [1, 3, 0, 0, 1]; con la herramienta: [2, 3, 0, 3, 2]. Son estimaciones nuestras a partir del mapa: validarlas con quien hace el proceso.">
+  <div class="th"><span class="tn" data-a="pop">4</span><div><h2 data-a style="--d:80">ChatGPT</h2><p class="tq" data-a style="--d:160">Proceso del TP: <b>Gestionar reclamos por débitos</b></p></div></div>
+  <div class="mw" data-a="fade" style="--d:300"><svg class="mapa" viewBox="0 0 1640 226" style="height:226px"><path d="M1399.142857142857 112H1442.142857142857" class="mv" marker-end="url(#fa)"/><path d="M1158.2857142857142 112H1201.2857142857142" class="mv" marker-end="url(#fa)"/><path d="M917.4285714285714 112H960.4285714285714" class="mv" marker-end="url(#fa)"/><path d="M676.5714285714286 112H719.5714285714286" class="mv" marker-end="url(#fa)"/><path d="M435.7142857142857 112H478.7142857142857" class="mv" marker-end="url(#fa)"/><path d="M194.85714285714286 112H237.85714285714286" class="mv" marker-end="url(#fa)"/><rect x="0.0" y="33.0" width="194.85714285714286" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#F59E0B" stroke-width="2.5"/><foreignObject x="22.0" y="33.0" width="150.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Llega un reclamo</div></foreignObject><rect x="240.85714285714286" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="250.85714285714286" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Lo analizo y pido documentación</div></foreignObject><g><circle cx="417.7142857142857" cy="191.0" r="16" fill="#F59E0B"/><text x="417.7142857142857" y="198.0" class="mf">E</text></g><rect x="481.7142857142857" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="491.7142857142857" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Junto copias y comprobantes</div></foreignObject><g><circle cx="658.5714285714286" cy="191.0" r="16" fill="#F59E0B"/><text x="658.5714285714286" y="198.0" class="mf">M</text></g><g><circle cx="622.5714285714286" cy="191.0" r="16" fill="#F59E0B"/><text x="622.5714285714286" y="198.0" class="mf">E</text></g><rect x="722.5714285714286" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="732.5714285714286" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Redacto la nota formal</div></foreignObject><g><rect x="786.0" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="820.0" y="41.0" class="mi">IA</text></g><rect x="963.4285714285714" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="973.4285714285714" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">La presento a la obra social</div></foreignObject><rect x="1204.2857142857142" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="1214.2857142857142" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Hago el seguimiento</div></foreignObject><g><circle cx="1381.142857142857" cy="191.0" r="16" fill="#F59E0B"/><text x="1381.142857142857" y="198.0" class="mf">M</text></g><g><circle cx="1345.142857142857" cy="191.0" r="16" fill="#F59E0B"/><text x="1345.142857142857" y="198.0" class="mf">E</text></g><g><rect x="1267.7142857142856" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="1301.7142857142856" y="41.0" class="mi">IA</text></g><rect x="1445.142857142857" y="33.0" width="194.85714285714286" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#2DD4BF" stroke-width="2.5"/><foreignObject x="1467.142857142857" y="33.0" width="150.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Reclamo presentado</div></foreignObject></svg></div>
+  <div class="imp">
+    <div class="card qh" data-a style="--d:450"><span class="k">Qué hace ahí</span><p>Escribe la nota formal y los mensajes de seguimiento a partir de los datos del caso.</p></div>
+    <div class="card me" data-a style="--d:550"><span class="k">Tiempo por mes<sup>*</sup></span><b>80 → 61 h</b><p>ahorra 19 h</p></div>
+    <div class="card me" data-a style="--d:650"><span class="k">Eficiencia</span><b>+31 %</b><p>más trabajo en el mismo tiempo</p></div>
+    <div class="card me" data-a style="--d:750"><span class="k">IIO</span><b>20 → 40</b><p>Digitalización → IA individual</p></div>
+  </div>
+  <p class="pie" data-a="fade" style="--d:900">Valores estimados. * Tiempo declarado en el TP, a confirmar midiendo.</p>
+</section>
+<section class="slide ms1" data-notes="Resultado esperado: La nota nombra octubre de 2026, $ 184.500, 12 consultas y la factura 0001-00000123, sin datos inventados.">
+  <div class="th"><span class="tn" data-a="pop">4</span><div><h2 data-a style="--d:80">Manos a la obra</h2><p class="tq" data-a style="--d:160">ChatGPT · <b class="hl">chatgpt.com</b> · 15 minutos</p></div></div>
+  <div class="ag">
+    <ol class="ps"><li data-a="left" style="--d:220"><i>1</i><p>Entrá a <b>chatgpt.com</b>.</p></li><li data-a="left" style="--d:310"><i>2</i><p>Pegá el pedido: ya trae un caso inventado.</p></li><li data-a="left" style="--d:400"><i>3</i><p>Compará período, importe y motivo con los datos del caso.</p></li><li data-a="left" style="--d:490"><i>4</i><p>Pedile: «Hacela más corta y más firme».</p></li><li data-a="left" style="--d:580"><i>5</i><p>Pedile: «Escribí un mensaje para consultar el estado a los 15 días».</p></li><li data-a="left" style="--d:670"><i>6</i><p>Guardá la nota y cambiá los datos por corchetes: ya tenés tu plantilla.</p></li></ol>
+    <div class="ac">
+      <div class="card" data-a style="--d:300"><span class="k">Archivos de la guía</span><ul><li>Ninguno: el pedido trae los datos</li></ul></div>
+      <div class="card hoy" data-a style="--d:420"><span class="k">Tené en cuenta</span><p>Cargá el caso sin nombre, DNI ni diagnóstico del paciente.</p></div>
+      <div class="card res" data-a style="--d:540"><span class="k">Tiene que dar</span><p>La nota nombra <b>octubre de 2026</b>, <b>$ 184.500</b>, <b>12 consultas</b> y la <b>factura 0001-00000123</b>, sin datos inventados.</p><em>Tecla R o clic para ver</em></div>
+    </div>
+  </div>
+</section>
+<section class="slide ms1" data-notes="Entra en 3 de 4 pasos. Ahorro estimado: 41 por ciento. IIO hoy, D1 a D5: [2, 4, 1, 0, 1]; con la herramienta: [2, 4, 1, 3, 2]. Son estimaciones nuestras a partir del mapa: validarlas con quien hace el proceso.">
+  <div class="th"><span class="tn" data-a="pop">5</span><div><h2 data-a style="--d:80">Claude</h2><p class="tq" data-a style="--d:160">Proceso del TP: <b>Actualizar los valores de un convenio</b></p></div></div>
+  <div class="mw" data-a="fade" style="--d:300"><svg class="mapa" viewBox="0 0 1640 226" style="height:226px"><path d="M1359.0 112H1402.0" class="mv" marker-end="url(#fa)"/><path d="M1078.0 112H1121.0" class="mv" marker-end="url(#fa)"/><path d="M797.0 112H840.0" class="mv" marker-end="url(#fa)"/><path d="M516.0 112H559.0" class="mv" marker-end="url(#fa)"/><path d="M235.0 112H278.0" class="mv" marker-end="url(#fa)"/><rect x="0.0" y="33.0" width="235.0" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#F59E0B" stroke-width="2.5"/><foreignObject x="34.0" y="33.0" width="167.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Llega el convenio por mail</div></foreignObject><rect x="281.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="291.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Abro el Excel de cada convenio</div></foreignObject><g><circle cx="498.0" cy="191.0" r="16" fill="#F59E0B"/><text x="498.0" y="198.0" class="mf">R</text></g><g><rect x="364.5" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="398.5" y="41.0" class="mi">IA</text></g><rect x="562.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="572.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Calculo el % de aumento</div></foreignObject><g><circle cx="779.0" cy="191.0" r="16" fill="#F59E0B"/><text x="779.0" y="198.0" class="mf">M</text></g><g><rect x="645.5" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="679.5" y="41.0" class="mi">IA</text></g><rect x="843.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="853.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Actualizo el sistema</div></foreignObject><g><circle cx="1060.0" cy="191.0" r="16" fill="#F59E0B"/><text x="1060.0" y="198.0" class="mf">M</text></g><rect x="1124.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="1134.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Corrijo código por código</div></foreignObject><g><circle cx="1341.0" cy="191.0" r="16" fill="#F59E0B"/><text x="1341.0" y="198.0" class="mf">R</text></g><g><circle cx="1305.0" cy="191.0" r="16" fill="#F59E0B"/><text x="1305.0" y="198.0" class="mf">M</text></g><g><rect x="1207.5" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="1241.5" y="41.0" class="mi">IA</text></g><rect x="1405.0" y="33.0" width="235.0" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#2DD4BF" stroke-width="2.5"/><foreignObject x="1439.0" y="33.0" width="167.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Convenio actualizado</div></foreignObject></svg></div>
+  <div class="imp">
+    <div class="card qh" data-a style="--d:450"><span class="k">Qué hace ahí</span><p>Compara el convenio nuevo con el anterior y lista solo los códigos que hay que corregir a mano.</p></div>
+    <div class="card me" data-a style="--d:550"><span class="k">Tiempo por mes</span><b>10 → 5,9 h</b><p>ahorra 4,1 h</p></div>
+    <div class="card me" data-a style="--d:650"><span class="k">Eficiencia</span><b>+70 %</b><p>más trabajo en el mismo tiempo</p></div>
+    <div class="card me" data-a style="--d:750"><span class="k">IIO</span><b>32 → 48</b><p>IA individual → IA aplicada</p></div>
+  </div>
+  <p class="pie" data-a="fade" style="--d:900">Valores estimados.</p>
+</section>
+<section class="slide ms1" data-notes="Resultado esperado: Aumento general: 8 %. Distintos: EJ-112 (12 %), EJ-136 (0 %), EJ-156 (15 %). Desaparece EJ-168 y aparece EJ-200.">
+  <div class="th"><span class="tn" data-a="pop">5</span><div><h2 data-a style="--d:80">Manos a la obra</h2><p class="tq" data-a style="--d:160">Claude · <b class="hl">claude.ai</b> · 20 minutos</p></div></div>
+  <div class="ag">
+    <ol class="ps"><li data-a="left" style="--d:220"><i>1</i><p>Entrá a <b>claude.ai</b>.</p></li><li data-a="left" style="--d:310"><i>2</i><p>Tocá <b>+</b> y subí los dos convenios.</p></li><li data-a="left" style="--d:400"><i>3</i><p>Pegá el pedido y esperá el resultado.</p></li><li data-a="left" style="--d:490"><i>4</i><p>Descargá el Excel que te arma.</p></li><li data-a="left" style="--d:580"><i>5</i><p>Elegí tres códigos y controlalos a mano.</p></li><li data-a="left" style="--d:670"><i>6</i><p>Pedile: «Dejá solo los códigos que tengo que corregir en el sistema».</p></li></ol>
+    <div class="ac">
+      <div class="card" data-a style="--d:300"><span class="k">Archivos de la guía</span><ul><li>convenio-actual.xlsx</li><li>convenio-nuevo.xlsx</li></ul></div>
+      <div class="card hoy" data-a style="--d:420"><span class="k">Tené en cuenta</span><p>Controlá algunos códigos al azar antes de cargar.</p></div>
+      <div class="card res" data-a style="--d:540"><span class="k">Tiene que dar</span><p>Aumento general: <b>8 %</b>. Distintos: <b>EJ-112</b> (12 %), <b>EJ-136</b> (0 %), <b>EJ-156</b> (15 %). Desaparece <b>EJ-168</b> y aparece <b>EJ-200</b>.</p><em>Tecla R o clic para ver</em></div>
+    </div>
+  </div>
+</section>
+<section class="slide ms1" data-notes="Entra en 2 de 4 pasos. Ahorro estimado: 28 por ciento. IIO hoy, D1 a D5: [1, 4, 0, 0, 1]; con la herramienta: [2, 4, 2, 3, 2]. Son estimaciones nuestras a partir del mapa: validarlas con quien hace el proceso.">
+  <div class="th"><span class="tn" data-a="pop">6</span><div><h2 data-a style="--d:80">Canva</h2><p class="tq" data-a style="--d:160">Proceso del TP: <b>Armar el boletín para los socios</b></p></div></div>
+  <div class="mw" data-a="fade" style="--d:300"><svg class="mapa" viewBox="0 0 1640 226" style="height:226px"><path d="M1359.0 112H1402.0" class="mv" marker-end="url(#fa)"/><path d="M1078.0 112H1121.0" class="mv" marker-end="url(#fa)"/><path d="M797.0 112H840.0" class="mv" marker-end="url(#fa)"/><path d="M516.0 112H559.0" class="mv" marker-end="url(#fa)"/><path d="M235.0 112H278.0" class="mv" marker-end="url(#fa)"/><rect x="0.0" y="33.0" width="235.0" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#F59E0B" stroke-width="2.5"/><foreignObject x="34.0" y="33.0" width="167.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Todos los viernes</div></foreignObject><rect x="281.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="291.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Junto notas, mails y planillas</div></foreignObject><rect x="562.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="572.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Redacto las novedades</div></foreignObject><g><rect x="645.5" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="679.5" y="41.0" class="mi">IA</text></g><rect x="843.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="853.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Diseño el boletín</div></foreignObject><g><rect x="926.5" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="960.5" y="41.0" class="mi">IA</text></g><rect x="1124.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="1134.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Lo envío a los socios</div></foreignObject><rect x="1405.0" y="33.0" width="235.0" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#2DD4BF" stroke-width="2.5"/><foreignObject x="1439.0" y="33.0" width="167.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Boletín enviado</div></foreignObject></svg></div>
+  <div class="imp">
+    <div class="card qh" data-a style="--d:450"><span class="k">Qué hace ahí</span><p>Resume las novedades y las acomoda en una plantilla que se reutiliza cada semana.</p></div>
+    <div class="card me" data-a style="--d:550"><span class="k">Tiempo por mes</span><b>12 → 8,7 h</b><p>ahorra 3,3 h</p></div>
+    <div class="card me" data-a style="--d:650"><span class="k">Eficiencia</span><b>+38 %</b><p>más trabajo en el mismo tiempo</p></div>
+    <div class="card me" data-a style="--d:750"><span class="k">IIO</span><b>24 → 52</b><p>Digitalización → IA aplicada</p></div>
+  </div>
+  <p class="pie" data-a="fade" style="--d:900">Valores estimados.</p>
+</section>
+<section class="slide ms1" data-notes="Resultado esperado: Una página con tres secciones. Tienen que estar las fechas 10, 15 y 18 de diciembre, el cierre del 24/12 al 2/1 y el curso del 5 de enero.">
+  <div class="th"><span class="tn" data-a="pop">6</span><div><h2 data-a style="--d:80">Manos a la obra</h2><p class="tq" data-a style="--d:160">Canva · <b class="hl">canva.com</b> · 25 minutos</p></div></div>
+  <div class="ag">
+    <ol class="ps"><li data-a="left" style="--d:220"><i>1</i><p>En <b>canva.com</b>, buscá «boletín informativo» y elegí una plantilla gratis.</p></li><li data-a="left" style="--d:310"><i>2</i><p>Creá un Doc de Canva, escribí <b>/</b> y elegí <b>Escritura mágica</b>.</p></li><li data-a="left" style="--d:400"><i>3</i><p>Pegá el pedido con las novedades.</p></li><li data-a="left" style="--d:490"><i>4</i><p>Pasá cada sección a la plantilla.</p></li><li data-a="left" style="--d:580"><i>5</i><p>Cambiá los colores por los de tu institución.</p></li><li data-a="left" style="--d:670"><i>6</i><p><b>Compartir → Descargar → PDF</b>. Guardá la plantilla para la semana que viene.</p></li></ol>
+    <div class="ac">
+      <div class="card" data-a style="--d:300"><span class="k">Archivos de la guía</span><ul><li>Ninguno: el pedido trae los datos</li></ul></div>
+      <div class="card hoy" data-a style="--d:420"><span class="k">Tené en cuenta</span><p>Armá una sola plantilla y usá siempre la misma.</p></div>
+      <div class="card res" data-a style="--d:540"><span class="k">Tiene que dar</span><p>Una página con tres secciones. Tienen que estar las fechas <b>10, 15 y 18 de diciembre</b>, el cierre <b>del 24/12 al 2/1</b> y el curso del <b>5 de enero</b>.</p><em>Tecla R o clic para ver</em></div>
+    </div>
+  </div>
+</section>
+<section class="slide ms1" data-notes="Entra en 2 de 2 pasos. Ahorro estimado: 55 por ciento. IIO hoy, D1 a D5: [1, 4, 0, 0, 1]; con la herramienta: [2, 4, 3, 2, 2]. Son estimaciones nuestras a partir del mapa: validarlas con quien hace el proceso.">
+  <div class="th"><span class="tn" data-a="pop">7</span><div><h2 data-a style="--d:80">Gemini + filtros de Gmail</h2><p class="tq" data-a style="--d:160">Proceso del TP: <b>Revisar y derivar el correo diario</b></p></div></div>
+  <div class="mw" data-a="fade" style="--d:300"><svg class="mapa" viewBox="0 0 1640 226" style="height:226px"><path d="M1143.0 112H1186.0" class="mv" marker-end="url(#fa)"/><path d="M797.0 112H840.0" class="mv" marker-end="url(#fa)"/><path d="M451.0 112H494.0" class="mv" marker-end="url(#fa)"/><rect x="151.0" y="33.0" width="300" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#F59E0B" stroke-width="2.5"/><foreignObject x="185.0" y="33.0" width="232" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Llega un mail</div></foreignObject><rect x="497.0" y="33.0" width="300" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="507.0" y="33.0" width="280" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Abro y leo cada mail</div></foreignObject><g><rect x="613.0" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="647.0" y="41.0" class="mi">IA</text></g><rect x="843.0" y="33.0" width="300" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="853.0" y="33.0" width="280" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Lo reenvío al área que corresponde</div></foreignObject><g><rect x="959.0" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="993.0" y="41.0" class="mi">IA</text></g><rect x="1189.0" y="33.0" width="300" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#2DD4BF" stroke-width="2.5"/><foreignObject x="1223.0" y="33.0" width="232" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">El área recibe el mail</div></foreignObject></svg></div>
+  <div class="imp">
+    <div class="card qh" data-a style="--d:450"><span class="k">Qué hace ahí</span><p>Gemini arma las reglas y Gmail etiqueta o reenvía cada mail solo. Lo dudoso queda para que lo mires vos.</p></div>
+    <div class="card me" data-a style="--d:550"><span class="k">Tiempo por mes</span><b>3,7 → 1,6 h</b><p>ahorra 2 h</p></div>
+    <div class="card me" data-a style="--d:650"><span class="k">Eficiencia</span><b>+122 %</b><p>más trabajo en el mismo tiempo</p></div>
+    <div class="card me" data-a style="--d:750"><span class="k">IIO</span><b>24 → 52</b><p>Digitalización → IA aplicada</p></div>
+  </div>
+  <p class="pie" data-a="fade" style="--d:900">Valores estimados.</p>
+</section>
+<section class="slide ms1" data-notes="Resultado esperado: Reclamos 3, Pagos 3, Altas 2 y Convenios 2. El mail de prueba llega con la etiqueta «Reclamos».">
+  <div class="th"><span class="tn" data-a="pop">7</span><div><h2 data-a style="--d:80">Manos a la obra</h2><p class="tq" data-a style="--d:160">Gemini + filtros de Gmail · <b class="hl">gemini.google.com  +  Gmail</b> · 20 minutos</p></div></div>
+  <div class="ag">
+    <ol class="ps"><li data-a="left" style="--d:220"><i>1</i><p>Pegá el pedido en <b>gemini.google.com</b>: ya trae diez mails inventados.</p></li><li data-a="left" style="--d:310"><i>2</i><p>En Gmail, abrí las <b>opciones de búsqueda</b> (el ícono dentro del buscador).</p></li><li data-a="left" style="--d:400"><i>3</i><p>En «Contiene las palabras», pegá la regla de Reclamos.</p></li><li data-a="left" style="--d:490"><i>4</i><p>Tocá <b>Crear filtro</b> y marcá <b>Aplicar la etiqueta</b> → nueva: «Reclamos».</p></li><li data-a="left" style="--d:580"><i>5</i><p>Tocá <b>Crear filtro</b> para confirmar.</p></li><li data-a="left" style="--d:670"><i>6</i><p>Mandate un mail que diga «reclamo por un débito».</p></li></ol>
+    <div class="ac">
+      <div class="card" data-a style="--d:300"><span class="k">Archivos de la guía</span><ul><li>Ninguno: el pedido trae los datos</li></ul></div>
+      <div class="card hoy" data-a style="--d:420"><span class="k">Tené en cuenta</span><p>Empezá etiquetando. Reenviá solo cuando la regla acierte siempre.</p></div>
+      <div class="card res" data-a style="--d:540"><span class="k">Tiene que dar</span><p><b>Reclamos 3, Pagos 3, Altas 2 y Convenios 2.</b> El mail de prueba llega con la etiqueta «Reclamos».</p><em>Tecla R o clic para ver</em></div>
+    </div>
+  </div>
+</section>
+<section class="slide ms1" data-notes="Entra en 2 de 5 pasos. Ahorro estimado: 28 por ciento. IIO hoy, D1 a D5: [1, 4, 0, 0, 1]; con la herramienta: [2, 4, 3, 2, 2]. Son estimaciones nuestras a partir del mapa: validarlas con quien hace el proceso.">
+  <div class="th"><span class="tn" data-a="pop">8</span><div><h2 data-a style="--d:80">Microsoft Copilot</h2><p class="tq" data-a style="--d:160">Proceso del TP: <b>Hacer la conciliación bancaria del mes</b></p></div></div>
+  <div class="mw" data-a="fade" style="--d:300"><svg class="mapa" viewBox="0 0 1640 226" style="height:226px"><path d="M1399.142857142857 112H1442.142857142857" class="mv" marker-end="url(#fa)"/><path d="M1158.2857142857142 112H1201.2857142857142" class="mv" marker-end="url(#fa)"/><path d="M917.4285714285714 112H960.4285714285714" class="mv" marker-end="url(#fa)"/><path d="M676.5714285714286 112H719.5714285714286" class="mv" marker-end="url(#fa)"/><path d="M435.7142857142857 112H478.7142857142857" class="mv" marker-end="url(#fa)"/><path d="M194.85714285714286 112H237.85714285714286" class="mv" marker-end="url(#fa)"/><rect x="0.0" y="33.0" width="194.85714285714286" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#F59E0B" stroke-width="2.5"/><foreignObject x="22.0" y="33.0" width="150.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Cierra el mes</div></foreignObject><rect x="240.85714285714286" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="250.85714285714286" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Reúno los extractos</div></foreignObject><rect x="481.7142857142857" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="491.7142857142857" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Los comparo con mi Excel</div></foreignObject><g><circle cx="658.5714285714286" cy="191.0" r="16" fill="#F59E0B"/><text x="658.5714285714286" y="198.0" class="mf">R</text></g><g><rect x="545.1428571428571" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="579.1428571428571" y="41.0" class="mi">IA</text></g><rect x="722.5714285714286" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="732.5714285714286" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Comparo con el sistema</div></foreignObject><g><rect x="786.0" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="820.0" y="41.0" class="mi">IA</text></g><rect x="963.4285714285714" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="973.4285714285714" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Reviso las inversiones</div></foreignObject><rect x="1204.2857142857142" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="1214.2857142857142" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Cierro el mes</div></foreignObject><rect x="1445.142857142857" y="33.0" width="194.85714285714286" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#2DD4BF" stroke-width="2.5"/><foreignObject x="1467.142857142857" y="33.0" width="150.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Rendición entregada</div></foreignObject></svg></div>
+  <div class="imp">
+    <div class="card qh" data-a style="--d:450"><span class="k">Qué hace ahí</span><p>Te guía para que Excel cruce las planillas y muestre solo las diferencias.</p></div>
+    <div class="card me" data-a style="--d:550"><span class="k">Tiempo por mes</span><b>6 → 4,3 h</b><p>ahorra 1,7 h</p></div>
+    <div class="card me" data-a style="--d:650"><span class="k">Eficiencia</span><b>+38 %</b><p>más trabajo en el mismo tiempo</p></div>
+    <div class="card me" data-a style="--d:750"><span class="k">IIO</span><b>24 → 52</b><p>Digitalización → IA aplicada</p></div>
+  </div>
+  <p class="pie" data-a="fade" style="--d:900">Valores estimados.</p>
+</section>
+<section class="slide ms1" data-notes="Resultado esperado: Tres movimientos del banco sin registrar: comisión de mantenimiento ($ -12.800), impuesto al débito ($ -4.350), transferencia recibida ($ 64.000). Al revés, aparece el cheque al proveedor D.">
+  <div class="th"><span class="tn" data-a="pop">8</span><div><h2 data-a style="--d:80">Manos a la obra</h2><p class="tq" data-a style="--d:160">Microsoft Copilot · <b class="hl">copilot.microsoft.com</b> · 30 minutos</p></div></div>
+  <div class="ag">
+    <ol class="ps"><li data-a="left" style="--d:220"><i>1</i><p>Pegá el pedido en <b>copilot.microsoft.com</b> y tené la respuesta a mano.</p></li><li data-a="left" style="--d:310"><i>2</i><p>Abrí <b>conciliacion.xlsx</b>. Clic en la tabla Banco → <b>Datos → De una tabla o rango</b>.</p></li><li data-a="left" style="--d:400"><i>3</i><p><b>Cerrar y cargar en… → Crear solo conexión</b>. Repetí con MisRegistros.</p></li><li data-a="left" style="--d:490"><i>4</i><p><b>Datos → Obtener datos → Combinar consultas → Combinar</b>.</p></li><li data-a="left" style="--d:580"><i>5</i><p>Arriba Banco, abajo MisRegistros. Con Ctrl, marcá <b>Fecha</b> e <b>Importe</b> en las dos.</p></li><li data-a="left" style="--d:670"><i>6</i><p>Tipo de combinación: <b>Anti izquierda</b>. Aceptá y cargá.</p></li></ol>
+    <div class="ac">
+      <div class="card" data-a style="--d:300"><span class="k">Archivos de la guía</span><ul><li>conciliacion.xlsx</li></ul></div>
+      <div class="card hoy" data-a style="--d:420"><span class="k">Tené en cuenta</span><p>No le pases números de cuenta ni claves.</p></div>
+      <div class="card res" data-a style="--d:540"><span class="k">Tiene que dar</span><p>Tres movimientos del banco sin registrar: <b>comisión de mantenimiento</b> ($ -12.800), <b>impuesto al débito</b> ($ -4.350), <b>transferencia recibida</b> ($ 64.000). Al revés, aparece el cheque al proveedor D.</p><em>Tecla R o clic para ver</em></div>
+    </div>
+  </div>
+</section>
+<section class="slide ms1" data-notes="Entra en 1 de 4 pasos. Ahorro estimado: 22 por ciento. IIO hoy, D1 a D5: [1, 3, 0, 2, 1]; con la herramienta: [2, 3, 3, 2, 2]. Son estimaciones nuestras a partir del mapa: validarlas con quien hace el proceso.">
+  <div class="th"><span class="tn" data-a="pop">9</span><div><h2 data-a style="--d:80">Power Automate Desktop</h2><p class="tq" data-a style="--d:160">Proceso del TP: <b>Cargar órdenes de pago en Tango</b></p></div></div>
+  <div class="mw" data-a="fade" style="--d:300"><svg class="mapa" viewBox="0 0 1640 226" style="height:226px"><path d="M1359.0 112H1402.0" class="mv" marker-end="url(#fa)"/><path d="M1078.0 112H1121.0" class="mv" marker-end="url(#fa)"/><path d="M797.0 112H840.0" class="mv" marker-end="url(#fa)"/><path d="M516.0 112H559.0" class="mv" marker-end="url(#fa)"/><path d="M235.0 112H278.0" class="mv" marker-end="url(#fa)"/><rect x="0.0" y="33.0" width="235.0" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#F59E0B" stroke-width="2.5"/><foreignObject x="34.0" y="33.0" width="167.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Llegan los pagos a proveedores</div></foreignObject><rect x="281.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="291.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Reúno los PDF</div></foreignObject><rect x="562.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="572.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Resumo los datos</div></foreignObject><rect x="843.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="853.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Cargo los pagos uno por uno</div></foreignObject><g><circle cx="1060.0" cy="191.0" r="16" fill="#F59E0B"/><text x="1060.0" y="198.0" class="mf">R</text></g><g><circle cx="1024.0" cy="191.0" r="16" fill="#F59E0B"/><text x="1024.0" y="198.0" class="mf">M</text></g><g><rect x="926.5" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="960.5" y="41.0" class="mi">IA</text></g><rect x="1124.0" y="33.0" width="235.0" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="1134.0" y="33.0" width="215.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Corrijo lo que esté mal</div></foreignObject><rect x="1405.0" y="33.0" width="235.0" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#2DD4BF" stroke-width="2.5"/><foreignObject x="1439.0" y="33.0" width="167.0" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt">Carga lista para contaduría</div></foreignObject></svg></div>
+  <div class="imp">
+    <div class="card qh" data-a style="--d:450"><span class="k">Qué hace ahí</span><p>Toma cada fila del resumen en Excel y la escribe en Tango, como lo harías vos.</p></div>
+    <div class="card me" data-a style="--d:550"><span class="k">Tiempo por mes</span><b>6,7 → 5,2 h</b><p>ahorra 1,5 h</p></div>
+    <div class="card me" data-a style="--d:650"><span class="k">Eficiencia</span><b>+28 %</b><p>más trabajo en el mismo tiempo</p></div>
+    <div class="card me" data-a style="--d:750"><span class="k">IIO</span><b>28 → 48</b><p>Digitalización → IA aplicada</p></div>
+  </div>
+  <p class="pie" data-a="fade" style="--d:900">Valores estimados.</p>
+</section>
+<section class="slide ms1" data-notes="Resultado esperado: El sistema muestra 8 pagos cargados y un total de $ 743.600.">
+  <div class="th"><span class="tn" data-a="pop">9</span><div><h2 data-a style="--d:80">Manos a la obra</h2><p class="tq" data-a style="--d:160">Power Automate Desktop · <b class="hl">Windows 11: buscá «Power Automate» en Inicio</b> · 40 minutos</p></div></div>
+  <div class="ag">
+    <ol class="ps"><li data-a="left" style="--d:220"><i>1</i><p>Abrí <b>sistema-de-practica.html</b> (es para ensayar).</p></li><li data-a="left" style="--d:310"><i>2</i><p>En Windows: Inicio → <b>Power Automate → Nuevo flujo</b>.</p></li><li data-a="left" style="--d:400"><i>3</i><p>Sumá <b>Iniciar Excel</b> y elegí pagos.xlsx.</p></li><li data-a="left" style="--d:490"><i>4</i><p>Sumá <b>Leer en hoja de cálculo de Excel</b>: todos los valores, con títulos en la primera línea (Avanzado).</p></li><li data-a="left" style="--d:580"><i>5</i><p>Sumá <b>Esperar</b> 8 segundos y después <b>For each</b>, con <b>%ExcelData%</b>.</p></li><li data-a="left" style="--d:670"><i>6</i><p>Adentro del For each, sumá <b>Enviar teclas</b> y pegá el texto de la guía.</p></li><li data-a="left" style="--d:760"><i>7</i><p>Ejecutalo y hacé clic enseguida en el campo Proveedor.</p></li></ol>
+    <div class="ac">
+      <div class="card" data-a style="--d:300"><span class="k">Archivos de la guía</span><ul><li>pagos.xlsx</li><li>sistema-de-practica.html</li></ul></div>
+      <div class="card hoy" data-a style="--d:420"><span class="k">Tené en cuenta</span><p>Pedí permiso al área de sistemas y probá primero en una empresa de prueba.</p></div>
+      <div class="card res" data-a style="--d:540"><span class="k">Tiene que dar</span><p>El sistema muestra <b>8 pagos cargados</b> y un total de <b>$ 743.600</b>.</p><em>Tecla R o clic para ver</em></div>
+    </div>
+  </div>
+</section>
+<section class="slide ms1" data-notes="Entra en 1 de 5 pasos. Ahorro estimado: 6 por ciento. IIO hoy, D1 a D5: [1, 2, 0, 0, 1]; con la herramienta: [2, 2, 0, 3, 2]. Son estimaciones nuestras a partir del mapa: validarlas con quien hace el proceso.">
+  <div class="th"><span class="tn" data-a="pop">10</span><div><h2 data-a style="--d:80">Gemini Notebook</h2><p class="tq" data-a style="--d:160">Proceso del TP: <b>Facturar cirugías y prácticas de internación</b></p></div></div>
+  <div class="mw" data-a="fade" style="--d:300"><svg class="mapa" viewBox="0 0 1640 226" style="height:226px"><path d="M1399.142857142857 112H1442.142857142857" class="mv" marker-end="url(#fa)"/><path d="M1158.2857142857142 112H1201.2857142857142" class="mv" marker-end="url(#fa)"/><path d="M917.4285714285714 112H960.4285714285714" class="mv" marker-end="url(#fa)"/><path d="M676.5714285714286 112H719.5714285714286" class="mv" marker-end="url(#fa)"/><path d="M435.7142857142857 112H478.7142857142857" class="mv" marker-end="url(#fa)"/><path d="M194.85714285714286 112H237.85714285714286" class="mv" marker-end="url(#fa)"/><rect x="0.0" y="33.0" width="194.85714285714286" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#F59E0B" stroke-width="2.5"/><foreignObject x="22.0" y="33.0" width="150.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Llegan los papeles</div></foreignObject><rect x="240.85714285714286" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="250.85714285714286" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Separo por obra social</div></foreignObject><g><circle cx="417.7142857142857" cy="191.0" r="16" fill="#F59E0B"/><text x="417.7142857142857" y="198.0" class="mf">P</text></g><g><circle cx="381.7142857142857" cy="191.0" r="16" fill="#F59E0B"/><text x="381.7142857142857" y="198.0" class="mf">R</text></g><rect x="481.7142857142857" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="491.7142857142857" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Paso los datos a Excel</div></foreignObject><g><circle cx="658.5714285714286" cy="191.0" r="16" fill="#F59E0B"/><text x="658.5714285714286" y="198.0" class="mf">M</text></g><g><circle cx="622.5714285714286" cy="191.0" r="16" fill="#F59E0B"/><text x="622.5714285714286" y="198.0" class="mf">R</text></g><rect x="722.5714285714286" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(45,212,191,.22)" stroke="#2DD4BF" stroke-width="4"/><foreignObject x="732.5714285714286" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Busco el código de la práctica</div></foreignObject><g><rect x="786.0" y="16.0" width="68" height="34" rx="17" fill="#2DD4BF"/><text x="820.0" y="41.0" class="mi">IA</text></g><rect x="963.4285714285714" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="973.4285714285714" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Cargo en el sistema</div></foreignObject><g><circle cx="1140.2857142857142" cy="191.0" r="16" fill="#F59E0B"/><text x="1140.2857142857142" y="198.0" class="mf">M</text></g><g><circle cx="1104.2857142857142" cy="191.0" r="16" fill="#F59E0B"/><text x="1104.2857142857142" y="198.0" class="mf">R</text></g><g><circle cx="1068.2857142857142" cy="191.0" r="16" fill="#F59E0B"/><text x="1068.2857142857142" y="198.0" class="mf">D</text></g><rect x="1204.2857142857142" y="33.0" width="194.85714285714286" height="158" rx="18" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.34)" stroke-width="2.5"/><foreignObject x="1214.2857142857142" y="33.0" width="174.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Escaneo y adjunto</div></foreignObject><g><circle cx="1381.142857142857" cy="191.0" r="16" fill="#F59E0B"/><text x="1381.142857142857" y="198.0" class="mf">P</text></g><g><circle cx="1345.142857142857" cy="191.0" r="16" fill="#F59E0B"/><text x="1345.142857142857" y="198.0" class="mf">R</text></g><rect x="1445.142857142857" y="33.0" width="194.85714285714286" height="158" rx="79.0" fill="rgba(255,255,255,.04)" stroke="#2DD4BF" stroke-width="2.5"/><foreignObject x="1467.142857142857" y="33.0" width="150.85714285714286" height="158"><div xmlns="http://www.w3.org/1999/xhtml" class="mt" style="font-size:22px">Factura enviada</div></foreignObject></svg></div>
+  <div class="imp">
+    <div class="card qh" data-a style="--d:450"><span class="k">Qué hace ahí</span><p>Busca el código en el nomenclador y los convenios que cargaste, y te muestra de dónde lo sacó.</p></div>
+    <div class="card me" data-a style="--d:550"><span class="k">Tiempo por mes</span><b>7,5 → 7 h</b><p>ahorra 0,5 h</p></div>
+    <div class="card me" data-a style="--d:650"><span class="k">Eficiencia</span><b>+7 %</b><p>más trabajo en el mismo tiempo</p></div>
+    <div class="card me" data-a style="--d:750"><span class="k">IIO</span><b>16 → 36</b><p>Digitalización → IA individual</p></div>
+  </div>
+  <p class="pie" data-a="fade" style="--d:900">Valores estimados.</p>
+</section>
+<section class="slide ms1" data-notes="Resultado esperado: 1: EJ-502, y no se suma la diagnóstica. 2: EJ-710 más EJ-711. 3: tiene que decir que no está en el documento.">
+  <div class="th"><span class="tn" data-a="pop">10</span><div><h2 data-a style="--d:80">Manos a la obra</h2><p class="tq" data-a style="--d:160">Gemini Notebook · <b class="hl">notebooklm.google.com</b> · 15 minutos</p></div></div>
+  <div class="ag">
+    <ol class="ps"><li data-a="left" style="--d:220"><i>1</i><p>Entrá a <b>notebooklm.google.com</b> y tocá <b>Crear cuaderno nuevo</b>.</p></li><li data-a="left" style="--d:310"><i>2</i><p>Subí <b>nomenclador-ejemplo.pdf</b>.</p></li><li data-a="left" style="--d:400"><i>3</i><p>Hacé la pregunta 1 y tocá el número de la cita para ver de dónde salió.</p></li><li data-a="left" style="--d:490"><i>4</i><p>Hacé la pregunta 2.</p></li><li data-a="left" style="--d:580"><i>5</i><p>Hacé la pregunta 3: no está en el documento.</p></li><li data-a="left" style="--d:670"><i>6</i><p>Sumá un documento público de tu trabajo y probá con una duda real.</p></li></ol>
+    <div class="ac">
+      <div class="card" data-a style="--d:300"><span class="k">Archivos de la guía</span><ul><li>nomenclador-ejemplo.pdf</li></ul></div>
+      <div class="card hoy" data-a style="--d:420"><span class="k">Tené en cuenta</span><p>Ahorra poco tiempo: su aporte principal es evitar errores de código.</p></div>
+      <div class="card res" data-a style="--d:540"><span class="k">Tiene que dar</span><p><b>1:</b> EJ-502, y no se suma la diagnóstica. <b>2:</b> EJ-710 más EJ-711. <b>3:</b> tiene que decir que no está en el documento.</p><em>Tecla R o clic para ver</em></div>
+    </div>
+  </div>
+</section>
+<section class="slide" data-notes="Los tres tiempos con asterisco hay que confirmarlos antes de prometer un ahorro. No sumamos un total porque todavía no están medidos.">
+  <div class="head" style="margin-bottom:26px"><div class="eyebrow" data-a>Todo junto</div><h2 data-a style="--d:120">Qué cambiaría en cada proceso</h2></div>
+  <table class="tb" data-a="fade" style="--d:250"><thead><tr><th></th><th>Herramienta</th><th>Proceso</th><th>Horas por mes</th><th>Eficiencia</th><th>IIO</th></tr></thead><tbody><tr><td class="hl">1</td><td><b>Google AI Studio</b></td><td class="mu">Recibir y controlar pedidos médicos</td><td>50 → 36</td><td>+38 %</td><td>12 → 48</td></tr><tr><td class="hl">2</td><td><b>Gemini + Apps Script</b></td><td class="mu">Armar padrones para las obras sociales</td><td>75 → 46 *</td><td>+65 %</td><td>24 → 52</td></tr><tr><td class="hl">3</td><td><b>Gem de Gemini</b></td><td class="mu">Responder consultas sobre el sistema</td><td>88 → 68 *</td><td>+28 %</td><td>24 → 48</td></tr><tr><td class="hl">4</td><td><b>ChatGPT</b></td><td class="mu">Gestionar reclamos por débitos</td><td>80 → 61 *</td><td>+31 %</td><td>20 → 40</td></tr><tr><td class="hl">5</td><td><b>Claude</b></td><td class="mu">Actualizar los valores de un convenio</td><td>10 → 5,9</td><td>+70 %</td><td>32 → 48</td></tr><tr><td class="hl">6</td><td><b>Canva</b></td><td class="mu">Armar el boletín para los socios</td><td>12 → 8,7</td><td>+38 %</td><td>24 → 52</td></tr><tr><td class="hl">7</td><td><b>Gemini + filtros de Gmail</b></td><td class="mu">Revisar y derivar el correo diario</td><td>3,7 → 1,6</td><td>+122 %</td><td>24 → 52</td></tr><tr><td class="hl">8</td><td><b>Microsoft Copilot</b></td><td class="mu">Hacer la conciliación bancaria del mes</td><td>6 → 4,3</td><td>+38 %</td><td>24 → 52</td></tr><tr><td class="hl">9</td><td><b>Power Automate Desktop</b></td><td class="mu">Cargar órdenes de pago en Tango</td><td>6,7 → 5,2</td><td>+28 %</td><td>28 → 48</td></tr><tr><td class="hl">10</td><td><b>Gemini Notebook</b></td><td class="mu">Facturar cirugías y prácticas de internación</td><td>7,5 → 7</td><td>+7 %</td><td>16 → 36</td></tr></tbody></table>
+  <p class="pie" data-a="fade" style="--d:500">Valores estimados. * Tiempo declarado en el TP, a confirmar midiendo.</p>
+</section>
+<section class="slide" data-notes="Primero el problema, después la herramienta. Usar las fricciones que marcaron en sus mapas.">
+  <div class="head" style="margin-bottom:40px"><div class="eyebrow" data-a>Y para tus otros procesos</div><h2 data-a style="--d:120">Mirá la <span class="amb">fricción</span> que marcaste en tu mapa</h2></div>
+  <div class="els"><div class="el" data-a="left" style="--d:220"><p><i>P</i> Llega en papel, foto o PDF</p><span>→</span><b>Google AI Studio</b></div><div class="el" data-a="left" style="--d:320"><p><i>R</i> Lo hago uno por uno</p><span>→</span><b>Apps Script</b></div><div class="el" data-a="left" style="--d:420"><p><i>M</i> Copio y pego en un sistema</p><span>→</span><b>Power Automate Desktop</b></div><div class="el" data-a="left" style="--d:520"><p><i>D</i> Cargo lo mismo dos veces</p><span>→</span><b>Primero, eliminar una de las dos cargas</b></div><div class="el" data-a="left" style="--d:620"><p><i>E</i> Aparecen errores o diferencias</p><span>→</span><b>Claude · Copilot</b></div><div class="el" data-a="left" style="--d:720"><p><i>X</i> Espero a otra persona</p><span>→</span><b>Apps Script: recordatorios</b></div></div>
+</section>
+<section class="slide" data-notes="Los datos de salud son datos sensibles según la Ley 25.326. Las versiones gratis no son el lugar para cargar documentación real.">
+  <div class="head"><div class="eyebrow" data-a>Antes de usarlas</div><h2 data-a style="--d:120">Tres reglas que no cambian</h2></div>
+  <div class="c3">
+    <div class="card" data-a style="--d:250"><h3 class="amb">Cuidá los datos</h3><p>En las versiones gratis, nada de nombres, DNI ni diagnósticos reales. Practicá con ejemplos inventados.</p></div>
+    <div class="card" data-a style="--d:390"><h3 class="hl">Vos validás</h3><p>La IA propone. Una persona revisa importes, débitos, coberturas y todo lo que se envía.</p></div>
+    <div class="card" data-a style="--d:530"><h3 style="color:var(--violet)">Medí el cambio</h3><p>Anotá cuánto tardás hoy y cuánto tardás con la herramienta. Con eso reemplazamos las estimaciones.</p></div>
+  </div>
+</section>
+<section class="slide" data-notes="Sugerencia: grupos de dos o tres, cada grupo con una herramienta distinta. Conviene arrancar por las de la primera columna. Power Automate necesita Windows 11.">
+  <div class="head" style="margin-bottom:40px"><div class="eyebrow" data-a>Elegí tu actividad</div><h2 data-a style="--d:120">Diez actividades, <span class="hl">de menor a mayor dificultad</span></h2></div>
+  <div class="c3 dif"><div class="card" data-a style="--d:250"><h3 class="hl">Para empezar</h3><p><b>4</b> ChatGPT<span>15 min</span></p><p><b>10</b> Gemini Notebook<span>15 min</span></p><p><b>3</b> Gem de Gemini<span>20 min</span></p><p><b>5</b> Claude<span>20 min</span></p><p><b>7</b> Gemini + filtros de Gmail<span>20 min</span></p></div><div class="card" data-a style="--d:390"><h3 class="hl">Un paso más</h3><p><b>1</b> Google AI Studio<span>25 min</span></p><p><b>6</b> Canva<span>25 min</span></p><p><b>8</b> Microsoft Copilot<span>30 min</span></p></div><div class="card" data-a style="--d:530"><h3 class="hl">Desafío</h3><p><b>2</b> Gemini + Apps Script<span>35 min</span></p><p><b>9</b> Power Automate Desktop<span>40 min</span></p></div></div>
+</section>
+<section class="slide" style="justify-content:center" data-notes="Al final, cada grupo cuenta en dos minutos: qué le pidió, qué le respondió, si dio el resultado esperado y en qué paso de su trabajo lo usaría.">
+  <div class="eyebrow" data-a>Ahora ustedes</div>
+  <h1 data-a style="--d:150;font-size:112px">Abran la <span class="grad">guía</span><br>y manos a la obra</h1>
+  <div class="measure">
+    <div class="card ms" data-a style="--d:450"><div class="n">1</div><p>Elijan una herramienta por grupo</p></div>
+    <div class="card ms" data-a style="--d:570"><div class="n">2</div><p>Bajen los archivos y sigan los pasos</p></div>
+    <div class="card ms" data-a style="--d:690"><div class="n">3</div><p>Comparen con el resultado esperado</p></div>
+    <div class="card ms" data-a style="--d:810"><div class="n">4</div><p>Cuenten en qué paso de su trabajo la usarían</p></div>
+  </div>
+</section></main>
+
+<div id="notes"><b>Notas del presentador</b><span id="notesTxt"></span></div>
+<div id="ui"><div id="dots"></div><span id="hint">← → navegar · F pantalla completa · R resultado · N notas</span><span id="count"></span></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+document.querySelectorAll('[data-words]').forEach(q => {
+  q.innerHTML = q.dataset.words.split(' ').map((w,i) => {
+    const k = w.startsWith('*'); return `<span class="w${k?' k':''}" style="--i:${i}">${k?w.slice(1):w}</span>`;
+  }).join(' ');
+});
+
+/* ================= MOTOR ================= */
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+const stage = $('#stage');
+function fit(){
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transformOrigin = 'center';
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+const dots = $('#dots');
+slides.forEach((_,i) => { const b = el('button'); b.title = `Diapositiva ${i+1}`; b.onclick = e => { e.stopPropagation(); go(i); }; dots.appendChild(b); });
+
+function countUp(scope){
+  scope.querySelectorAll('[data-count]').forEach(n => {
+    const to = +n.dataset.count, delay = +(n.dataset.delay || 0), dur = +(n.dataset.dur || 1300);
+    n.textContent = '0';
+    setTimeout(() => {
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+        n.textContent = Math.round(to * e);
+        if (p < 1 && slides[cur] === scope) requestAnimationFrame(step); else n.textContent = to;
+      };
+      requestAnimationFrame(step);
+    }, delay);
+  });
+}
+
+const g1 = $('.glow.g1'), g2 = $('.glow.g2');
+function go(i){
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  slides[cur].classList.remove('active');
+  cur = i;
+  const s = slides[cur];
+  void s.offsetWidth;
+  s.classList.add('active');
+  countUp(s);
+  [...dots.children].forEach((d,k) => { d.classList.toggle('on', k === cur); d.classList.toggle('past', k < cur); });
+  $('#count').textContent = `${String(cur+1).padStart(2,'0')} / ${slides.length}`;
+  $('#notesTxt').textContent = s.dataset.notes || '—';
+  g1.style.transform = `translate(${(cur%3)*260}px, ${(cur%4)*120}px)`;
+  g2.style.transform = `translate(${-(cur%4)*200}px, ${-(cur%3)*140}px)`;
+  history.replaceState(null, '', '#' + (cur+1));
+}
+
+addEventListener('keydown', e => {
+  if (['ArrowRight','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); }
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('on');
+});
+addEventListener('click', e => { if (e.target.closest('#ui')) return; go(e.clientX > innerWidth / 3 ? cur + 1 : cur - 1); });
+let tx = null;
+addEventListener('touchstart', e => tx = e.touches[0].clientX, {passive:true});
+addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); tx = null; });
+
+// arranque: la primera diapositiva aparece sin transición del contenedor
+(function(){
+  const first = Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1);
+  slides.forEach(s => s.style.transition = 'none');
+  go(first);
+  requestAnimationFrame(() => requestAnimationFrame(() => slides.forEach(s => s.style.transition = '')));
+})();
+
+/* ================= FONDO: red de nodos ================= */
+(function(){
+  const c = $('#bg'), x = c.getContext('2d');
+  let W, H, P;
+  const DPR = Math.min(2, devicePixelRatio || 1);
+  function init(){
+    W = c.width = innerWidth * DPR; H = c.height = innerHeight * DPR;
+    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    const n = Math.round(innerWidth * innerHeight / 22000);
+    P = Array.from({length:n}, () => ({x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.25*DPR, vy:(Math.random()-.5)*.25*DPR, r:(Math.random()*1.6+.6)*DPR}));
+  }
+  init(); addEventListener('resize', init);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(){
+    x.clearRect(0,0,W,H);
+    const L = 150 * DPR;
+    for (let i=0;i<P.length;i++){
+      const a = P[i];
+      if (!reduce){ a.x += a.vx; a.y += a.vy; if (a.x<0||a.x>W) a.vx*=-1; if (a.y<0||a.y>H) a.vy*=-1; }
+      for (let j=i+1;j<P.length;j++){
+        const b = P[j], dx=a.x-b.x, dy=a.y-b.y, d=Math.hypot(dx,dy);
+        if (d < L){ x.strokeStyle = `rgba(45,212,191,${(1-d/L)*.16})`; x.lineWidth = DPR; x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke(); }
+      }
+      x.fillStyle = 'rgba(160,240,230,.5)'; x.beginPath(); x.arc(a.x,a.y,a.r,0,Math.PI*2); x.fill();
+    }
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+<script>{const m=s=>s&&s.classList.toggle('ver');addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey)m(document.querySelector('.slide.active .res'))});document.querySelectorAll('.res').forEach(c=>c.addEventListener('click',e=>{e.stopPropagation();m(c)}))}</script></body>
+</html>
