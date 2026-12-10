@@ -1,0 +1,66 @@
+02/11/26, 07:58 - Los mensajes y las llamadas están cifrados de extremo a extremo. Grupo de práctica con datos inventados.
+02/11/26, 17:46 - Círculo I · Facturación: ¿El portal ya está habilitado para cargar?
+03/11/26, 11:07 - Círculo E · Facturación: ¿Se puede presentar después del cierre con recargo?
+03/11/26, 16:54 - Círculo H · Facturación: Buen día a todos
+04/11/26, 10:43 - Círculo C · Facturación: ¿El Holter tiene código propio?
+04/11/26, 13:15 - FEMER · Facturación: Sí, 17.01.05 desde enero.
+04/11/26, 14:22 - Círculo D · Facturación: Ok
+05/11/26, 10:08 - Círculo F · Facturación: ¿Dónde vemos el detalle de los débitos de septiembre?
+06/11/26, 10:12 - Círculo I · Facturación: ¿El cierre de enero sigue siendo el 5?
+06/11/26, 12:06 - Círculo J · Facturación: Buen día a todos
+06/11/26, 12:25 - FEMER · Facturación: No, desde enero el cierre es el día 3.
+06/11/26, 16:06 - Círculo C · Facturación: Perfecto, gracias
+07/11/26, 15:33 - Círculo G · Facturación: ¿Por qué nos debitaron el 15 % de una ecografía?
+07/11/26, 17:05 - Círculo H · Facturación: ¿Hay un modelo de la planilla Excel nueva?
+07/11/26, 17:08 - Círculo I · Facturación: ¿Cuánto queda el NBU desde enero?
+07/11/26, 18:24 - FEMER · Facturación: Porque se facturó por encima del valor del convenio.
+07/11/26, 20:39 - FEMER · Facturación: Lo mandamos con la circular 21.
+08/11/26, 09:25 - Círculo H · Facturación: ¿El aumento de OS Litoral es parejo para todo?
+08/11/26, 09:54 - FEMER · Facturación: No, 12 % general con excepciones por capítulo.
+08/11/26, 15:16 - Círculo F · Facturación: 👍
+09/11/26, 10:10 - Círculo A · Facturación: ¿Hasta qué hora se recibe el día del cierre?
+09/11/26, 10:19 - Círculo C · Facturación: ¿La colonoscopía sigue pidiendo autorización?
+09/11/26, 12:11 - Círculo E · Facturación: 👍
+09/11/26, 12:19 - FEMER · Facturación: Desde enero ya no.
+09/11/26, 13:45 - FEMER · Facturación: Hasta las 13 h. Desde enero, hasta las 12 h.
+10/11/26, 08:03 - Círculo D · Facturación: ¿La consulta de salud mental se factura como consulta de especialista?
+10/11/26, 09:18 - FEMER · Facturación: Desde enero tiene su código: 42.01.09.
+10/11/26, 10:05 - Círculo H · Facturación: ¿La autorización va abrochada o alcanza con el número?
+10/11/26, 10:10 - Círculo B · Facturación: 👍
+10/11/26, 12:44 - Círculo I · Facturación: <Multimedia omitido>
+10/11/26, 17:21 - Círculo F · Facturación: ¿Quién nos da el usuario del portal?
+10/11/26, 18:24 - FEMER · Facturación: Lo pide el presidente del círculo por nota.
+11/11/26, 10:51 - Círculo A · Facturación: ¿Ya están los valores nuevos de OS Litoral?
+11/11/26, 12:59 - FEMER · Facturación: Sí, los mandamos por mail el lunes.
+11/11/26, 17:39 - Círculo C · Facturación: Recibido
+12/11/26, 16:10 - Círculo A · Facturación: Nos debitaron órdenes por falta de sello, ¿se pueden refacturar?
+12/11/26, 16:57 - FEMER · Facturación: Sí, dentro de los 30 días, con el sello.
+13/11/26, 08:34 - Círculo J · Facturación: ¿El cierre de diciembre se corre porque el 5 cae sábado?
+13/11/26, 09:09 - FEMER · Facturación: Sí, el cierre de diciembre pasa al lunes 7 hasta las 13 h.
+13/11/26, 12:57 - Círculo H · Facturación: ¿La panorámica dental cambió de código?
+13/11/26, 16:55 - FEMER · Facturación: Sí, pasa a 34.05.01.
+14/11/26, 08:13 - Círculo A · Facturación: Ok
+14/11/26, 10:45 - Círculo B · Facturación: Recibido
+15/11/26, 13:01 - Círculo G · Facturación: Recibido
+15/11/26, 13:34 - Círculo G · Facturación: Perdón si ya lo preguntaron: ¿el cierre de diciembre se corre porque el 5 cae sábado?
+16/11/26, 08:34 - Círculo I · Facturación: Perfecto, gracias
+16/11/26, 11:13 - Círculo B · Facturación: ¿Con qué código va la ergometría desde enero?
+16/11/26, 12:28 - FEMER · Facturación: Desde enero es 17.04.01.
+16/11/26, 15:26 - Círculo J · Facturación: ¿La resonancia de rodilla necesita autorización?
+16/11/26, 15:51 - Círculo B · Facturación: Consulta: ¿ya están los valores nuevos de OS Litoral?
+16/11/26, 17:49 - Círculo A · Facturación: Ok
+16/11/26, 18:36 - FEMER · Facturación: Sí, toda resonancia.
+17/11/26, 11:55 - Círculo C · Facturación: <Multimedia omitido>
+18/11/26, 11:22 - Círculo C · Facturación: Buen día a todos
+19/11/26, 14:47 - Círculo E · Facturación: <Multimedia omitido>
+21/11/26, 14:09 - Círculo G · Facturación: Recibido
+22/11/26, 16:06 - FEMER · Facturación: Perfecto, gracias
+23/11/26, 09:00 - Círculo G · Facturación: Recibido
+23/11/26, 11:05 - Círculo A · Facturación: 👍
+24/11/26, 15:56 - Círculo E · Facturación: Buen día a todos
+26/11/26, 12:13 - Círculo B · Facturación: Consulta: ¿con qué código va la ergometría desde enero?
+26/11/26, 16:52 - Círculo D · Facturación: Ok
+27/11/26, 17:42 - Círculo F · Facturación: <Multimedia omitido>
+28/11/26, 09:47 - Círculo I · Facturación: <Multimedia omitido>
+03/12/26, 13:34 - Círculo D · Facturación: Perdón si ya lo preguntaron: ¿el cierre de diciembre se corre porque el 5 cae sábado?
+06/12/26, 11:13 - Círculo G · Facturación: Perdón si ya lo preguntaron: ¿con qué código va la ergometría desde enero?

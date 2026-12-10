@@ -133,7 +133,7 @@ footer{margin-top:30px;color:var(--dim);font-size:12px;text-align:center}
 <body>
 <div class="top">
   <b>Mundo <span>IEC</span></b>
-  <span class="prog" id="prog">0 de 8 misiones</span>
+  <span class="prog" id="prog">0 de 9 misiones</span>
   <button id="btnTema" title="Cambiar a modo claro u oscuro">◐ Tema</button>
 </div>
 <div class="barra"><i id="barra"></i></div>
@@ -141,14 +141,14 @@ footer{margin-top:30px;color:var(--dim);font-size:12px;text-align:center}
 <main>
   <div class="eyebrow">Experto en IA Nivel I · FEMER · Clase 6</div>
   <h1>Claude gratis para comparar planillas: convenios, internaciones, liquidaciones y bancos</h1>
-  <p class="lead">Cinco casos armados con lo que contaron en sus trabajos prácticos, cada uno con sus Excel de práctica y el resultado esperado para controlar. Después, un Proyecto con tu propia comparación y dos misiones de Canva para comunicar el resultado.</p>
+  <p class="lead">Cinco casos armados con lo que contaron en sus trabajos prácticos, cada uno con sus Excel de práctica y el resultado esperado para controlar. Después, un Proyecto con tu propia comparación, una misión con otros formatos (PDF, fotos de órdenes, Word, CSV y WhatsApp) y dos misiones de Canva para comunicar el resultado.</p>
 
   <div class="cuenta" id="cuenta"></div>
 
   <div class="caja">
     <h3>Antes de empezar</h3>
     <ul>
-      <li><b>Archivos:</b> <a href="/practica-clase6/excel-practica-clase6.zip" download>bajá los 11 Excel de práctica en un .zip</a> (o cada uno desde su caso). Los datos son inventados.</li>
+      <li><b>Archivos:</b> <a href="/practica-clase6/excel-practica-clase6.zip" download>bajá los 11 Excel de práctica en un .zip</a> y <a href="/practica-clase6/otros-formatos-clase6.zip" download>los PDF, fotos, Word, CSV y chat en otro</a> (o cada uno desde su caso). Los datos son inventados.</li>
       <li><b>Claude gratuito:</b> en <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a>, Configuración → Capacidades → activá «Ejecución de código y creación de archivos». En Privacidad, desactivá «Ayudar a mejorar Claude».</li>
       <li><b>Nunca subas datos de pacientes.</b> Con tus planillas reales: borrá las columnas que no hacen falta y usá matrícula o código en lugar de nombres.</li>
       <li><b>Para que alcance el plan gratis:</b> un chat por caso y todo el pedido en un solo mensaje.</li>
@@ -313,6 +313,45 @@ Devolveme: [un Excel con una hoja por…].
 ${REGLAS}`]],
     planb: 'Si no ves «Proyectos», guardá la plantilla completa en un documento y pegala al principio de cada chat.',
     pide: 'Copiá cómo te quedaron las instrucciones (sin datos reales).',
+  },
+  {
+    id: 'C7', t: CL, fn: 'Otros formatos', min: 25, titulo: 'No solo Excel: PDF, fotos, Word, CSV y chats',
+    para: 'Lo que llega no siempre es una planilla: el convenio en PDF, órdenes en papel, circulares en Word, lo que exporta el sistema y el grupo de WhatsApp. Elegí al menos dos de los seis y hacelos igual que los casos anteriores.',
+    archivos: ['6-convenio-OS-Litoral-2027.pdf', '7-liquidacion-FEMER-septiembre.pdf', '8-ordenes-foto-1.jpg', '8-ordenes-foto-2.jpg', '9-circular-normas-2026.docx', '9-circular-normas-2027.pdf', '10-exportacion-sistema-octubre.csv', '11-chat-facturacion-circulos.txt', 'otros-formatos-clase6.zip'],
+    pasos: [
+      'Elegí dos de los seis pedidos de abajo y bajá sus archivos (los Excel que se nombran están en los casos anteriores).',
+      'Para cada uno, chat nuevo: subí los archivos y pegá el pedido.',
+      'Controlá con el resultado esperado. Con las fotos y los PDF, revisá además que haya leído bien dos números.',
+      'Anotá cuál te sirvió más para tu trabajo.',
+    ],
+    copias: [
+      ['A · Convenio en PDF', `Te paso el convenio 2026 de OS Litoral en Excel y el 2027 en PDF (siete páginas: prácticas por capítulo, laboratorio, módulos y condiciones).
+Primero pasá el PDF a una tabla, con los códigos con puntos (420102 es 42.01.02). Después comparalos como en el caso 1: aumento general de honorarios y gastos, lo que no sigue ese aumento, altas, bajas, cambios de código y de autorización, laboratorio, módulos y condiciones.
+${REGLAS}`],
+      ['B · Liquidación en PDF', `«4-control-propio-septiembre.xlsx» es mi control y el PDF es la liquidación de FEMER de septiembre. Pasá el PDF a una tabla y cruzalos por número de orden: qué órdenes no figuran, cuáles se pagaron de menos, cuánto y por qué. Armame la tabla para el socio y los totales por motivo.
+${REGLAS}`],
+      ['C · Fotos de órdenes', `Te paso dos fotos con ocho órdenes de práctica de OS Litoral y el convenio 2026 en Excel.
+1. Pasá cada orden a una fila: número, afiliado, fecha de emisión, fecha de prestación, código, práctica, matrícula, autorización y si tiene firma y sello.
+2. Controlá cada una: firma y sello, fechas completas, que el código corresponda a la práctica según el convenio, que no esté vencida (vencen a los 30 días de la emisión) y que tenga número de autorización si la práctica lo pide.
+3. Decime cuáles se pueden presentar, cuánto suman según el convenio y qué hay que corregir en las otras.
+Si algún dato no se lee bien, decímelo en lugar de adivinarlo.`],
+      ['D · Circulares', `Te paso la circular de normas de facturación 2026 (Word) y la 2027 (PDF). Los puntos no están en el mismo orden.
+Armame una tabla con cada norma: cómo era, cómo queda y si cambió, es nueva o sigue igual. Después escribí un aviso corto para los círculos con solo lo que cambia.
+No agregues normas que no estén en los documentos.`],
+      ['E · Exportación del sistema (CSV)', `Este CSV es lo que exporta el sistema del círculo con las prestaciones de octubre. Viene desprolijo: punto y coma, acentos rotos, fechas en dos formatos, códigos con y sin puntos, la misma obra social escrita de varias formas e importes con coma.
+1. Limpialo y decime qué arreglaste.
+2. Buscá duplicados (misma fecha, matrícula, afiliado y código aunque estén escritos distinto).
+3. Totales por obra social (cantidad e importe) y las 5 prácticas más hechas.
+4. Compará tu total con la fila TOTAL del archivo.
+Devolveme el Excel limpio.`],
+      ['F · Chat de WhatsApp', `Es la exportación de un mes del grupo de facturación entre FEMER y los círculos.
+1. Listá las preguntas y agrupalas por tema.
+2. Decime cuáles se repiten y cuáles quedaron sin respuesta.
+3. Con las respuestas que dio FEMER, armá unas preguntas frecuentes para mandar al grupo.
+No inventes respuestas: lo que no se respondió va como pendiente.`],
+    ],
+    esperado: 'A · Igual que el caso 1 (en el PDF ya no se ve qué honorarios estaban cargados como texto). B · Igual que el caso 4: no figuran OR-88111, OR-88123 y OR-88134; 8 débitos por $210.820. C · Se pueden presentar 3: 0451207, 0451240 y 0451271, por $137.500 según el convenio 2026 (18.500 + 21.000 + 98.000). Con problemas: 0451219 sin firma ni sello; 0450988 vencida (emitida el 02/09); 0451233 dice 18.01.04, que es Ecografía tiroidea, no abdominal; 0451252 sin fecha de prestación; 0451266 resonancia de rodilla sin número de autorización. D · Cambian: cierre del día 5 a las 13 h al día 3 a las 12 h; presentación solo digital por el portal con planilla Excel del modelo oficial; se admite firma digital; las órdenes vencen a los 45 días (antes 60); autorización con el número en la planilla (antes copia abrochada); internaciones en 10 días desde el alta (antes 15); lo presentado tarde no se acepta (antes recargo del 10 %); débitos se refacturan en 20 días (antes 30). Nuevo: consultas solo por el portal con número de trámite. Siguen igual: una consulta por día por afiliado y especialidad; pago a los 60 días. E · 166 filas con datos, 6 duplicadas: quedan 160 prestaciones por $7.771.670 (OS Litoral 50 por $2.491.010, OS Norte 49 por $2.627.300, OSER 61 por $2.653.360). La fila TOTAL dice $8.052.070 porque suma los duplicados. F · 25 preguntas en 6 temas. Se repiten: el cierre de diciembre (3 veces), el código de la ergometría (3) y los valores nuevos de OS Litoral (2). Sin respuesta: la presentación tardía con recargo, dónde ver el detalle de débitos, si la autorización va abrochada o con el número, cuánto queda el NBU y si el portal ya está habilitado.',
+    pide: '¿Qué dos hiciste? ¿Leyó bien las fotos y los PDF? ¿Cuál vas a usar en tu trabajo?',
   },
   {
     id: 'K1', t: CV, fn: 'Canva AI', min: 15, titulo: 'El aviso de los nuevos valores',
