@@ -624,9 +624,9 @@ sup{font-family:'JetBrains Mono';font-size:15px;color:var(--cl)}
 <section class="slide" data-notes="Todos los casos tienen la misma forma: dos archivos, un dato que los une (la clave) y lo que queremos encontrar: lo nuevo, lo que falta y lo que cambió. Si le decimos a Claude cuál es la clave, el resto lo hace él.">
   <div class="head" style="margin-bottom:56px"><div class="eyebrow" data-a>El patrón</div><h2 data-a style="--d:120">Siempre es lo mismo: <span class="hl">dos archivos y una clave</span></h2></div>
   <div class="patron" data-a="fade" style="--d:300">
-    <div class="xl"><div class="nm">convenio-anterior.xlsx</div><div class="rw h"><span>Código</span><span>Práctica</span><span>Valor</span></div><div class="rw"><span>42.01.01</span><span>Consulta</span><span>18.500</span></div><div class="rw"><span>34.02.01</span><span>Resonancia</span><span>168.000</span></div><div class="rw"><span>30.01.01</span><span>Audiometría</span><span>17.500</span></div></div>
+    <div class="xl"><div class="nm">convenio-anterior.xlsx</div><div class="rw h"><span>Código</span><span>Práctica</span><span>Honor.</span></div><div class="rw"><span>42.01.01</span><span>Consulta</span><span>18.500</span></div><div class="rw"><span>34.03.01</span><span>RM cráneo</span><span>112.000</span></div><div class="rw"><span>30.01.04</span><span>Otoemisiones</span><span>14.500</span></div></div>
     <div class="key"><b>⟷</b>clave<br>código</div>
-    <div class="xl"><div class="nm">convenio-nuevo.xlsx</div><div class="rw h"><span>COD</span><span>DESCRIPCION</span><span>IMPORTE</span></div><div class="rw"><span>420101</span><span>CONSULTA</span><span>20.720</span></div><div class="rw"><span>340201</span><span>RESONANCIA</span><span>168.000</span></div><div class="rw"><span>170105</span><span>HOLTER</span><span>58.900</span></div></div>
+    <div class="xl"><div class="nm">convenio-nuevo.xlsx</div><div class="rw h"><span>COD.</span><span>DESCRIPCION</span><span>HONORARIO</span></div><div class="rw"><span>420101</span><span>CONSULTA</span><span>22.200</span></div><div class="rw"><span>340301</span><span>RM CRÁNEO</span><span>140.000</span></div><div class="rw"><span>170105</span><span>HOLTER</span><span>34.000</span></div></div>
     <div class="arrow" style="color:var(--teal)">→</div>
     <div class="dif"><div><span class="n">● Nuevos</span> · lo que aparece</div><div><span class="b">● Bajas</span> · lo que desaparece</div><div><span class="c">● Cambios</span> · lo que no sigue la regla</div></div>
   </div>
@@ -672,25 +672,26 @@ sup{font-family:'JetBrains Mono';font-size:15px;color:var(--cl)}
   </div>
 </section>
 
-<section class="slide" data-notes="Caso 1. El archivo nuevo viene distinto: títulos arriba, otros nombres de columna, códigos sin puntos y descripciones en mayúscula. Claude lo normaliza solo si se lo pedimos. Resultado esperado del archivo de práctica: aumento general 12 por ciento; distintos: consulta de guardia 15, resonancia 0, cirugía de alta complejidad 18; baja: audiometría; nuevos: biopsia de cuello uterino y Holter.">
+<section class="slide" data-notes="Caso 1, el grande. Son dos convenios completos de unas 320 filas cada uno, con cuatro hojas: prácticas, laboratorio por NBU, módulos quirúrgicos y condiciones. El nuevo viene como llega de verdad: títulos arriba, capítulos como filas en el medio, códigos sin puntos, honorarios y gastos con otros nombres, un código repetido, un valor A CONVENIR y dos números cargados como texto. Resultado esperado: honorarios 12 y gastos 8 por ciento; consultas 20, imágenes y ecografía 6, cardiología 15 en honorarios; 5 excepciones; 7 bajas y 9 nuevos; ergometría y panorámica dental cambiaron de código; el NBU pasa de 1450 a 1595; módulos 12 y 18; y seis cambios en las condiciones, como la presentación que pasa del día 5 al 3.">
   <div class="caso">
     <div>
       <div class="eyebrow ey-cl" data-a>Caso 1 · Convenios</div>
-      <h2 data-a style="--d:120">Convenio anterior <span class="t-cl">vs. convenio nuevo</span></h2>
-      <div class="hoy" data-a style="--d:200"><b>Hoy</b>Calculo el porcentaje y edito código por código.</div>
-      <div class="files" data-a style="--d:260"><span>1-convenio-anterior.xlsx</span><span>1-convenio-nuevo.xlsx</span></div>
-      <div class="prm" data-a style="--d:320"><b>Pedido</b>Cruzá los dos convenios por código (en el nuevo vienen sin puntos). Calculá el % de aumento de cada práctica, decime el aumento general y armá un Excel con: los que no siguen ese %, los nuevos y los que se dieron de baja. No inventes datos.</div>
+      <h2 data-a style="--d:120">Convenio 2026 <span class="t-cl">vs. convenio 2027</span></h2>
+      <div class="hoy" data-a style="--d:200"><b>Hoy</b>Calculo el porcentaje y edito código por código, en cientos de filas y cuatro hojas.</div>
+      <div class="files" data-a style="--d:260"><span>1-convenio-OS-Litoral-anterior.xlsx</span><span>1-convenio-OS-Litoral-nuevo.xlsx</span></div>
+      <div class="prm" data-a style="--d:320"><b>Pedido</b>Compará las cuatro hojas de los dos convenios por código (en el nuevo vienen sin puntos y con los capítulos como filas). Decime el aumento general de honorarios y de gastos, qué capítulos y códigos no lo siguen, altas, bajas, cambios de código y de autorización, y qué cambió en las condiciones. Listá lo que no puedas leer. No inventes datos.</div>
     </div>
     <div data-a="fade" style="--d:420">
-      <div class="kpis"><div class="kp g"><b>12 %</b><span>aumento general</span></div><div class="kp w"><b>3</b><span>con otro %</span></div><div class="kp r"><b>1 · 2</b><span>baja · nuevos</span></div></div>
-      <table class="tbl"><tr><th>Código</th><th>Práctica</th><th>Qué pasa</th></tr>
-        <tr class="di"><td>42.01.02</td><td>Consulta de guardia</td><td>sube 15 %</td></tr>
-        <tr class="di"><td>34.02.01</td><td>Resonancia magnética</td><td>sin aumento</td></tr>
-        <tr class="di"><td>11.03.01</td><td>Cirugía de alta complejidad</td><td>sube 18 %</td></tr>
-        <tr class="ba"><td>30.01.01</td><td>Audiometría</td><td>baja</td></tr>
-        <tr class="al"><td>22.01.03</td><td>Biopsia de cuello uterino</td><td>nuevo</td></tr>
-        <tr class="al"><td>17.01.05</td><td>Holter de 24 horas</td><td>nuevo</td></tr></table>
-      <div class="nota">Resultado esperado con los Excel de práctica</div>
+      <div class="kpis"><div class="kp g"><b>12 · 8 %</b><span>honorarios · gastos</span></div><div class="kp w"><b>8</b><span>con otro %</span></div><div class="kp r"><b>7 · 9</b><span>bajas · nuevos</span></div></div>
+      <table class="tbl"><tr><th>Dónde</th><th>Qué</th><th>Qué pasa</th></tr>
+        <tr class="di"><td>Cap. 42</td><td>Consultas</td><td>honorarios +20 %</td></tr>
+        <tr class="di"><td>Cap. 34 y 18</td><td>Imágenes y ecografía</td><td>+6 %</td></tr>
+        <tr class="di"><td>34.03.01</td><td>Resonancia de cráneo</td><td>+25 %</td></tr>
+        <tr class="ba"><td>17.01.02</td><td>Ergometría</td><td>pasa a 17.04.01</td></tr>
+        <tr class="ba"><td>18.01.03</td><td>Eco renal y vesical</td><td>repetido</td></tr>
+        <tr class="ba"><td>17.02.03</td><td>Angioplastia</td><td>«A CONVENIR»</td></tr>
+        <tr class="al"><td>Laboratorio</td><td>NBU</td><td>1.450 → 1.595</td></tr></table>
+      <div class="nota">Resultado esperado con los Excel de práctica · detalle completo en la actividad</div>
     </div>
   </div>
 </section>

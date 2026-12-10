@@ -197,24 +197,30 @@ const ARCH = '/practica-clase6/';
 const REGLAS = 'No inventes datos. Mostrá las cuentas que hiciste. Al final, listá las filas que no pudiste cruzar.';
 const MISIONES = [
   {
-    id: 'C1', t: CL, fn: 'Convenios', min: 20, titulo: 'Convenio anterior vs. convenio nuevo',
-    para: 'Hoy: llega el Excel del convenio, se calcula el porcentaje y se edita código por código. Con Claude: el aumento general, los códigos que no lo siguen, los nuevos y las bajas, en un Excel.',
+    id: 'C1', t: CL, fn: 'Convenios', min: 30, titulo: 'Convenio 2026 vs. convenio 2027 (completo)',
+    para: 'Hoy: llega el Excel del convenio nuevo, se calcula el porcentaje y se edita código por código. Acá son dos convenios completos de unas 320 filas, con prácticas, laboratorio por NBU, módulos quirúrgicos y condiciones. Con Claude: todo lo que cambió, en un Excel, en minutos.',
     archivos: ['1-convenio-OS-Litoral-anterior.xlsx', '1-convenio-OS-Litoral-nuevo.xlsx'],
     pasos: [
-      'Bajá los dos archivos y abrilos: fijate que el nuevo tiene títulos arriba, otros nombres de columna y los códigos sin puntos.',
+      'Bajá los dos archivos y abrilos. Recorré las cuatro hojas de cada uno: el nuevo tiene títulos arriba, los capítulos como filas en el medio, los códigos sin puntos y otros nombres de columna.',
       'En claude.ai abrí un chat nuevo, tocá <b>+</b> y subí los dos.',
-      'Pegá el pedido y esperá: Claude hace las cuentas con código.',
+      'Pegá el pedido y esperá: Claude lee las hojas y hace las cuentas con código.',
       'Descargá el Excel que te arma y controlá tres códigos a mano.',
+      'Pedile: «¿Qué filas no pudiste leer o te parecen raras?». Tiene que encontrar el código repetido, el «A CONVENIR» y los números cargados como texto.',
       'Compará con el resultado esperado.',
     ],
     copias: [['Pedido', `Trabajo en facturación de un círculo médico.
-El archivo «anterior» es el convenio vigente de OS Litoral y el «nuevo» es el que rige desde enero. Cruzalos por código: en el nuevo vienen sin puntos (420102 es 42.01.02) y el encabezado está en la fila 3.
-1. Calculá el % de aumento de cada práctica y decime cuál es el aumento general.
-2. Listá los códigos que no siguen ese aumento, los nuevos y los que se dieron de baja.
-3. Devolveme un Excel con una hoja para cada cosa y otra con todos los valores nuevos en el formato del archivo anterior.
+Te paso el convenio 2026 de OS Litoral («anterior») y el 2027 («nuevo»). Los dos tienen cuatro hojas: prácticas, laboratorio, módulos quirúrgicos y condiciones.
+En el nuevo: el encabezado de prácticas está en la fila 4, los capítulos aparecen como filas en el medio («CAP. 17 — CARDIOLOGÍA»), los códigos vienen sin puntos (420102 es 42.01.02), HONORARIO y GTOS. son Honorarios y Gastos, y un guion en gastos es cero.
+1. Prácticas: calculá el % de aumento de honorarios y de gastos de cada código. Decime el aumento general y qué capítulos y códigos no lo siguen.
+2. Listá altas, bajas, prácticas que cambiaron de código o de nombre y las que ganan o pierden la autorización previa.
+3. Laboratorio: compará el valor del NBU y las unidades de cada determinación.
+4. Módulos: % de honorarios y de gastos sanatoriales, y cambios en los días incluidos.
+5. Condiciones: qué cambió, punto por punto.
+6. Devolveme un Excel con una hoja para cada cosa y otra con todos los valores nuevos en el formato del archivo anterior.
 ${REGLAS}`]],
-    esperado: 'Aumento general: 12 %. Con otro aumento: 42.01.02 Consulta de guardia (15 %), 34.02.01 Resonancia magnética (0 %) y 11.03.01 Cirugía de alta complejidad (18 %). Baja: 30.01.01 Audiometría. Nuevos: 22.01.03 Biopsia de cuello uterino y 17.01.05 Holter de 24 horas.',
-    pide: '¿Coincidió con el resultado esperado? Anotá si tuviste que corregir algo.',
+    planb: 'Si el plan gratis se corta, hacelo en dos mensajes: primero la hoja de prácticas (puntos 1, 2 y 6) y después laboratorio, módulos y condiciones.',
+    esperado: 'Prácticas: aumento general de 12 % en honorarios y 8 % en gastos. Por capítulo: consultas 20 % (honorarios), imágenes y ecografía 6 % en todo, cardiología 15 % (honorarios). Excepciones: 42.01.06 Teleconsulta 0 %, 34.03.01 Resonancia de cráneo 25 %, 11.03.04 Cirugía bariátrica 5 %, 22.02.02 Cesárea 18 % (honorarios), 26.01.01 Sesión de kinesiología 30 % (honorarios). Bajas (7): 30.01.04 Otoemisiones, 31.02.02 Láser argón, 12.01.02 Yeso de miembro superior, 25.01.06 Test de marcha, 42.03.02 Certificado de aptitud física, 34.04.06 Urograma excretor, 20.01.04 Electrocoagulación. Nuevos (9): 17.01.05 Holter, 22.01.03 Biopsia de cuello uterino, 34.03.30 RM de mama, 18.01.19 Eco de partes blandas pediátrica, 25.01.08 DLCO, 31.01.07 Biometría ocular, 11.02.06 Hernioplastia umbilical laparoscópica, 26.01.07 Ondas de choque, 42.01.09 Consulta de salud mental. Cambian de código: Ergometría 17.01.02 → 17.04.01 y Panorámica dental 34.04.08 → 34.05.01. Cambian de nombre: 30.01.01, 15.01.03, 22.01.06 y 11.01.01. Piden autorización ahora: 18.01.09, 34.01.03, 19.01.03 y 12.01.04; dejan de pedirla: 15.01.02 Colonoscopía, 22.02.03 y 31.02.03. Para revisar: 18.01.03 Eco renal y vesical aparece dos veces con valores distintos, 17.02.03 Angioplastia dice «A CONVENIR», y 34.02.05 y 13.01.02 tienen el honorario cargado como texto. Laboratorio: NBU de $1.450 a $1.595 (10 %); cambian las unidades de Vitamina D (3 → 4), Troponina T (2 → 6) y Alfa fetoproteína (1 → 3); baja Proteinuria de 24 h; nuevos Calprotectina fecal y Panel respiratorio PCR. Módulos: honorarios 12 %, gastos sanatoriales 18 %; Cesárea e Histerectomía pasan de 3 a 2 días; baja M-18 Hemodinamia; nuevo M-19 Hernioplastia umbilical. Condiciones: presentación del día 5 al 3; copago de consulta de $2.500 a $3.000 y teleconsulta sin copago; toda resonancia pide autorización; los módulos excluyen también el material de osteosíntesis; refacturar débitos pasa de 30 a 20 días; nueva regla de guardia (consulta de guardia + práctica).',
+    pide: '¿Cuántas de estas diferencias encontró Claude sin ayuda? Anotá cuáles se le pasaron y cómo se las hiciste ver.',
   },
   {
     id: 'C2', t: CL, fn: 'Homologación de códigos', min: 20, titulo: 'Códigos FEMER vs. códigos de la obra social',
