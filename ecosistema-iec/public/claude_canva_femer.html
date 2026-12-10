@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clase 6 · Claude gratis para comparar planillas · Mundo IEC</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap">
+<script>try{if(localStorage.getItem('iec-tema')==='claro')document.documentElement.dataset.tema='claro'}catch(e){}</script>
+<style>
+/* Estilo de Mundo IEC: Outfit (títulos), Inter (texto), DM Mono (etiquetas); negro, vidrio y degradé cian → azul → violeta */
+:root{
+  --panel:rgba(255,255,255,.035);--panel2:rgba(255,255,255,.06);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+  --ink:#e2e8f0;--muted:#94a3b8;--dim:#64748b;--acc:#22d3ee;--acc2:#8b5cf6;--input:rgba(0,0,0,.35);--code:rgba(0,0,0,.45);
+  --grad:linear-gradient(90deg,#22d3ee,#3b82f6 50%,#8b5cf6);
+  --claude:#e8875f;--claudebg:rgba(232,135,95,.10);--claudebd:rgba(232,135,95,.35);
+  --canva:#7dd3fc;--canvabg:rgba(56,189,248,.10);--canvabd:rgba(56,189,248,.35);
+  --okbg:rgba(34,211,238,.08);--okbd:rgba(34,211,238,.28);--oktx:#a5f3fc;
+  --malbg:rgba(245,158,11,.08);--malbd:rgba(245,158,11,.3);--maltx:#fcd34d;
+  --errbg:rgba(251,113,133,.08);--errbd:rgba(251,113,133,.3);--errtx:#fda4af;
+  --fondo:radial-gradient(600px 400px at 10% -10%,rgba(34,211,238,.14),transparent 60%),radial-gradient(700px 500px at 100% 0%,rgba(139,92,246,.14),transparent 60%),#050505;
+  color-scheme:dark;
+}
+html[data-tema="claro"]{
+  --panel:#ffffff;--panel2:#f1f5f9;--line:#dde3ec;--line2:#c5cedb;
+  --ink:#0f172a;--muted:#5b6478;--dim:#94a3b8;--acc:#0891b2;--acc2:#7c3aed;--input:#ffffff;--code:#f6f8fb;
+  --claude:#b4532a;--claudebg:#fdf1ea;--claudebd:#f2c4ad;--canva:#0369a1;--canvabg:#eef8ff;--canvabd:#b8e0fb;
+  --okbg:#ecfeff;--okbd:#a5f3fc;--oktx:#0e7490;--malbg:#fff7e6;--malbd:#fcd9a0;--maltx:#92400e;--errbg:#fff1f3;--errbd:#f7c4cf;--errtx:#be3455;
+  --fondo:radial-gradient(600px 400px at 10% -10%,rgba(34,211,238,.10),transparent 60%),radial-gradient(700px 500px at 100% 0%,rgba(139,92,246,.08),transparent 60%),#f4f6fb;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--fondo);background-attachment:fixed;color:var(--ink);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;font-size:14.5px;line-height:1.5}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;font-weight:700}
+.mono,.eyebrow,.tag,label.c{font-family:'DM Mono',ui-monospace,monospace}
+a{color:var(--acc)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--panel2);color:var(--ink);font-weight:600}
+button:hover{border-color:var(--line2)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--grad);color:#050505;border:0;font-weight:700}
+input,select,textarea{font:inherit;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--input);width:100%}
+select option{background:#0b0d14;color:#e2e8f0}
+html[data-tema="claro"] select option{background:#fff;color:#0f172a}
+textarea{resize:vertical;min-height:64px}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(34,211,238,.35);border-color:var(--acc)}
+label.c{display:flex;flex-direction:column;gap:5px;font-size:10.5px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+label.c input,label.c select,label.c textarea{font-family:Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 18px;background:rgba(5,5,5,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+html[data-tema="claro"] .top{background:rgba(255,255,255,.88)}
+.top b{font-family:Outfit,sans-serif;font-size:17px}
+.top b span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top .prog{margin-left:auto;font-family:'DM Mono',monospace;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.barra{height:3px;background:var(--line);position:sticky;top:52px;z-index:19}
+.barra i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+main{max-width:980px;margin:0 auto;padding:26px 18px 80px}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);font-weight:500}
+h1{font-size:32px;margin:6px 0 8px;line-height:1.15}
+.lead{color:var(--muted);font-size:15.5px;max-width:760px}
+.caja{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.caja h3{font-size:15px;margin-bottom:6px}
+.caja ul{padding-left:18px;color:var(--muted)}
+.caja li{margin:3px 0}
+.caja li b{color:var(--ink)}
+.cuenta{margin-top:12px;padding:10px 13px;border-radius:12px;background:var(--okbg);border:1px solid var(--okbd);color:var(--oktx);font-size:13px}
+.cuenta.mal{background:var(--malbg);border-color:var(--malbd);color:var(--maltx)}
+.indice{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.indice .col h3{font-size:13px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px}
+.indice .col.cl h3{color:var(--claude)}.indice .col.cv h3{color:var(--canva)}
+.indice a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);margin-bottom:6px;color:var(--ink);text-decoration:none;font-size:13.5px}
+.indice a:hover{border-color:var(--line2)}
+.indice a .ok{margin-left:auto;font-size:12px;color:var(--dim)}
+.indice a.hecha .ok{color:#34d399}
+.num{display:inline-grid;place-items:center;min-width:30px;height:24px;border-radius:7px;font-family:'DM Mono',monospace;font-size:11.5px;font-weight:500}
+.cl .num,.mision.cl .num{background:var(--claudebg);color:var(--claude);border:1px solid var(--claudebd)}
+.cv .num,.mision.cv .num{background:var(--canvabg);color:var(--canva);border:1px solid var(--canvabd)}
+.seccion{margin-top:40px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.seccion h2{font-size:24px}
+.seccion p{color:var(--muted);font-size:13.5px}
+.mision{margin-top:16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);overflow:hidden;scroll-margin-top:70px}
+.mision.cl{border-top:3px solid var(--claude)}.mision.cv{border-top:3px solid var(--canva)}
+.mision header{padding:16px 18px 10px;display:flex;gap:12px;align-items:flex-start}
+.mision header h3{font-size:19px;line-height:1.25}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tag.fn{color:var(--ink);border-color:var(--line2)}
+.tag.pro{color:var(--maltx);border-color:var(--malbd);background:var(--malbg)}
+.cuerpo{padding:0 18px 18px}
+.para{padding:10px 13px;border-radius:12px;background:var(--panel2);font-size:13.5px;margin-bottom:12px}
+.para b{font-family:'DM Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--acc);display:block;margin-bottom:2px}
+h4{font-family:'DM Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:14px 0 6px;font-weight:500}
+ol.pasos{padding-left:20px}
+ol.pasos li{margin:4px 0}
+.copia{position:relative;margin-top:8px;border-radius:12px;background:var(--code);border:1px solid var(--line)}
+.copia .tt{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);font-family:'DM Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.copia .tt button{margin-left:auto;padding:3px 10px;font-size:12px}
+.copia pre{white-space:pre-wrap;font-family:Inter,system-ui,sans-serif;font-size:13.5px;padding:10px 12px;max-height:300px;overflow:auto}
+.archivo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.arch{display:inline-flex;padding:7px 12px;border-radius:10px;border:1px solid rgba(34,197,94,.35);background:rgba(34,197,94,.08);color:#86efac;text-decoration:none;font-weight:600;font-size:13px}
+html[data-tema="claro"] .arch{color:#15803d;background:#f0fdf4}
+.arch:hover{border-color:#22c55e}
+.planb{margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--malbg);border:1px solid var(--malbd);color:var(--maltx);font-size:13px}
+details.esperado{margin-top:10px;font-size:13px}
+details.esperado summary{cursor:pointer;color:var(--acc);font-weight:600}
+details.esperado div{margin-top:6px;padding:9px 12px;border-radius:10px;background:var(--okbg);border:1px solid var(--okbd);color:var(--ink)}
+.entrega{margin-top:16px;padding:14px;border-radius:14px;border:1px dashed var(--line2);background:var(--panel2)}
+.entrega .tit{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.entrega .tit h4{margin:0}
+.entrega .tit label{margin-left:auto;display:flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px;cursor:pointer}
+.entrega .tit input{width:18px;height:18px;accent-color:#34d399}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.estrellas{display:flex;gap:4px}
+.estrellas button{padding:4px 9px;font-size:13px;font-weight:600;color:var(--muted)}
+.estrellas button.on{background:var(--grad);color:#050505;border-color:transparent}
+.final{margin-top:40px;padding:20px;border-radius:18px;background:var(--panel);border:1px solid var(--okbd)}
+.final h2{font-size:22px;margin-bottom:4px}
+.res{margin-top:12px;font-size:13.5px}
+.res .ok{padding:10px 13px;border-radius:12px;background:var(--okbg);border:1px solid var(--okbd);color:var(--oktx)}
+.res .error{padding:10px 13px;border-radius:12px;background:var(--errbg);border:1px solid var(--errbd);color:var(--errtx)}
+.res b{color:var(--ink)}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{margin-top:30px;color:var(--dim);font-size:12px;text-align:center}
+@media (max-width:720px){
+  h1{font-size:25px}.indice,.g2{grid-template-columns:1fr}
+  .mision header{padding:14px 14px 8px}.cuerpo{padding:0 14px 14px}
+  .top{flex-wrap:nowrap;padding:10px 14px}.top .prog{font-size:10.5px;white-space:nowrap}
+  #btnTema{padding:5px 9px;font-size:12px}
+}
+@media print{.top,.barra,.indice,.copia .tt button,.final button{display:none}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<div class="top">
+  <b>Mundo <span>IEC</span></b>
+  <span class="prog" id="prog">0 de 8 misiones</span>
+  <button id="btnTema" title="Cambiar a modo claro u oscuro">◐ Tema</button>
+</div>
+<div class="barra"><i id="barra"></i></div>
+
+<main>
+  <div class="eyebrow">Experto en IA Nivel I · FEMER · Clase 6</div>
+  <h1>Claude gratis para comparar planillas: convenios, internaciones, liquidaciones y bancos</h1>
+  <p class="lead">Cinco casos armados con lo que contaron en sus trabajos prácticos, cada uno con sus Excel de práctica y el resultado esperado para controlar. Después, un Proyecto con tu propia comparación y dos misiones de Canva para comunicar el resultado.</p>
+
+  <div class="cuenta" id="cuenta"></div>
+
+  <div class="caja">
+    <h3>Antes de empezar</h3>
+    <ul>
+      <li><b>Archivos:</b> <a href="/practica-clase6/excel-practica-clase6.zip" download>bajá los 11 Excel de práctica en un .zip</a> (o cada uno desde su caso). Los datos son inventados.</li>
+      <li><b>Claude gratuito:</b> en <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a>, Configuración → Capacidades → activá «Ejecución de código y creación de archivos». En Privacidad, desactivá «Ayudar a mejorar Claude».</li>
+      <li><b>Nunca subas datos de pacientes.</b> Con tus planillas reales: borrá las columnas que no hacen falta y usá matrícula o código en lugar de nombres.</li>
+      <li><b>Para que alcance el plan gratis:</b> un chat por caso y todo el pedido en un solo mensaje.</li>
+      <li><b>En clase</b> hacé al menos 3 de los 5 casos. Lo que escribís se guarda en este navegador; podés enviar y volver a enviar.</li>
+    </ul>
+  </div>
+
+  <nav class="indice" id="indice"></nav>
+
+  <div id="misiones"></div>
+
+  <section class="final" id="cierre">
+    <div class="eyebrow">Cierre</div>
+    <h2>Tu plan para esta semana</h2>
+    <p class="lead" style="font-size:14px">Elegí dos casos que vas a probar con tus planillas reales y decí con qué archivos.</p>
+    <div class="g2" style="margin-top:12px">
+      <label class="c">Primer caso<select data-k="Plan - funcion 1"></select></label>
+      <label class="c">¿En qué tarea de tu puesto?<input data-k="Plan - tarea 1" placeholder="Ej.: el convenio de OS Litoral de diciembre contra el de enero"></label>
+      <label class="c">Segundo caso<select data-k="Plan - funcion 2"></select></label>
+      <label class="c">¿En qué tarea de tu puesto?<input data-k="Plan - tarea 2" placeholder="Ej.: la liquidación de FEMER contra mi Excel de control"></label>
+    </div>
+    <label class="c" style="margin-top:10px">¿Qué no salió o qué te frenó? (opcional)<textarea data-k="Plan - frenos" placeholder="Lo usamos para la próxima clase"></textarea></label>
+    <div class="trampa" aria-hidden="true"><label>Sitio<input id="sitio" tabindex="-1" autocomplete="off"></label></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center">
+      <button class="pri" id="btnEnviar">Enviar mi entrega</button>
+      <button id="btnPdf">Guardar en PDF</button>
+      <span class="mono" style="font-size:11.5px;color:var(--muted)" id="resumenEnvio"></span>
+    </div>
+    <div class="res" id="res"></div>
+  </section>
+
+  <footer>Instituto IEC · Experto en IA Nivel I · Los Excel de esta página son de práctica: datos inventados.</footer>
+</main>
+
+<script>
+'use strict';
+const FORMULARIO = 'claude_canva_femer';
+const CLAVE = 'iec-' + FORMULARIO + '-v2';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* =================== misiones =================== */
+// Casos armados con lo que contaron en el relevamiento y en los mapas AS-IS. Excel de práctica con datos inventados.
+const CL = 'cl', CV = 'cv';
+const ARCH = '/practica-clase6/';
+const REGLAS = 'No inventes datos. Mostrá las cuentas que hiciste. Al final, listá las filas que no pudiste cruzar.';
+const MISIONES = [
+  {
+    id: 'C1', t: CL, fn: 'Convenios', min: 20, titulo: 'Convenio anterior vs. convenio nuevo',
+    para: 'Hoy: llega el Excel del convenio, se calcula el porcentaje y se edita código por código. Con Claude: el aumento general, los códigos que no lo siguen, los nuevos y las bajas, en un Excel.',
+    archivos: ['1-convenio-OS-Litoral-anterior.xlsx', '1-convenio-OS-Litoral-nuevo.xlsx'],
+    pasos: [
+      'Bajá los dos archivos y abrilos: fijate que el nuevo tiene títulos arriba, otros nombres de columna y los códigos sin puntos.',
+      'En claude.ai abrí un chat nuevo, tocá <b>+</b> y subí los dos.',
+      'Pegá el pedido y esperá: Claude hace las cuentas con código.',
+      'Descargá el Excel que te arma y controlá tres códigos a mano.',
+      'Compará con el resultado esperado.',
+    ],
+    copias: [['Pedido', `Trabajo en facturación de un círculo médico.
+El archivo «anterior» es el convenio vigente de OS Litoral y el «nuevo» es el que rige desde enero. Cruzalos por código: en el nuevo vienen sin puntos (420102 es 42.01.02) y el encabezado está en la fila 3.
+1. Calculá el % de aumento de cada práctica y decime cuál es el aumento general.
+2. Listá los códigos que no siguen ese aumento, los nuevos y los que se dieron de baja.
+3. Devolveme un Excel con una hoja para cada cosa y otra con todos los valores nuevos en el formato del archivo anterior.
+${REGLAS}`]],
+    esperado: 'Aumento general: 12 %. Con otro aumento: 42.01.02 Consulta de guardia (15 %), 34.02.01 Resonancia magnética (0 %) y 11.03.01 Cirugía de alta complejidad (18 %). Baja: 30.01.01 Audiometría. Nuevos: 22.01.03 Biopsia de cuello uterino y 17.01.05 Holter de 24 horas.',
+    pide: '¿Coincidió con el resultado esperado? Anotá si tuviste que corregir algo.',
+  },
+  {
+    id: 'C2', t: CL, fn: 'Homologación de códigos', min: 20, titulo: 'Códigos FEMER vs. códigos de la obra social',
+    para: 'Hoy: se registran a mano los códigos FEMER y los de cada obra social. Con Claude: una tabla de equivalencias con el grado de seguridad, para revisar solo las dudosas.',
+    archivos: ['2-codigos-FEMER.xlsx', '2-codigos-OS-Norte.xlsx'],
+    pasos: [
+      'Bajá los dos archivos: no tienen ningún código en común.',
+      'Subilos a un chat nuevo y pegá el pedido.',
+      'Revisá a mano las equivalencias con seguridad media o baja.',
+      'Pedile: «Agregá una columna con lo que pide autorización».',
+    ],
+    copias: [['Pedido', `Necesito homologar el nomenclador FEMER con los códigos de OS Norte. No hay un código en común: emparejá cada práctica por su descripción, que está escrita distinto (por ejemplo «Resonancia magnética» y «RMN»).
+Devolveme un Excel con: código FEMER, práctica FEMER, código OS Norte, descripción OS Norte, requiere autorización y una columna «seguridad» (alta, media o baja).
+En otra hoja, las prácticas que no tienen equivalente, de un lado y del otro.
+${REGLAS}`]],
+    esperado: 'Sin equivalente en OS Norte: 17.01.02 Ergometría y 30.01.01 Audiometría. De OS Norte sin equivalente en FEMER: N-5990 Mapeo de lunares. Piden autorización: resonancia, tomografía y colonoscopía.',
+    pide: '¿Cuántas equivalencias marcó como dudosas? ¿Alguna estaba mal?',
+  },
+  {
+    id: 'C3', t: CL, fn: 'Internaciones OSER', min: 25, titulo: 'Separar por círculo sin facturar dos veces',
+    para: 'Hoy: el Excel de internaciones se filtra casi a mano y se manda a cada entidad, cuidando la doble facturación. Con Claude: una hoja por círculo y un resumen, sin lo ya facturado.',
+    archivos: ['3-internaciones-OSER-octubre.xlsx', '3-ya-facturado-por-los-circulos.xlsx', '3-padron-prestadores.xlsx'],
+    pasos: [
+      'Bajá los tres archivos. Ojo: algunas matrículas vienen «MP-4113» en lugar de «MP 4113».',
+      'Subilos juntos a un chat nuevo y pegá el pedido.',
+      'Controlá el total y la cantidad de un círculo a mano.',
+      'Descargá el Excel: lo usás en la misión K2 de Canva.',
+    ],
+    copias: [['Pedido', `Tengo tres archivos:
+- «internaciones-OSER»: los honorarios de internación de octubre (el encabezado está en la fila 3).
+- «ya-facturado»: lo que ya facturaron los círculos (cruzá por NUC).
+- «padron»: a qué círculo pertenece cada matrícula. Algunas matrículas vienen «MP-» en lugar de «MP »: son las mismas.
+1. Sacá de internaciones los NUC que ya están facturados y decime cuáles son.
+2. Asigná cada internación a su círculo con el padrón.
+3. Devolveme un Excel con una hoja por círculo y una hoja resumen: círculo, cantidad de internaciones e importe total.
+${REGLAS}`]],
+    esperado: '48 filas. Ya facturadas: NUC-230424, NUC-230454, NUC-230487, NUC-230523 y NUC-230532. Quedan 43 internaciones por $16.982.000 en 10 círculos. El que más: Círculo Médico E, 5 internaciones por $2.768.000. Tres matrículas venían con «MP-».',
+    pide: 'Anotá el total que te dio y si encontró las 5 ya facturadas.',
+  },
+  {
+    id: 'C4', t: CL, fn: 'Liquidaciones', min: 20, titulo: 'Liquidación de FEMER vs. mi control',
+    para: 'Hoy: se controla el detalle de pago contra el Excel propio y se arma un formato amable para el socio. Con Claude: lo que no figura, lo debitado y la tabla para el socio.',
+    archivos: ['4-control-propio-septiembre.xlsx', '4-liquidacion-FEMER-septiembre.xlsx'],
+    pasos: [
+      'Bajá los dos archivos: la liquidación trae títulos arriba y otros nombres de columna.',
+      'Subilos a un chat nuevo y pegá el pedido.',
+      'Controlá dos débitos contra los archivos.',
+      'Pedile la nota de reclamo de las órdenes que no figuran.',
+    ],
+    copias: [['Pedido', `«control-propio» es mi Excel de las órdenes presentadas en septiembre. «liquidacion-FEMER» es lo que pagó FEMER (el encabezado está en la fila 4). Cruzalos por número de orden.
+1. Decime qué órdenes de mi control no figuran en la liquidación.
+2. Decime cuáles se pagaron de menos, cuánto y por qué motivo.
+3. Armá una tabla amable para el socio: matrícula, orden, práctica, presentado, pagado, débito y motivo.
+4. Totales por motivo.
+${REGLAS}`]],
+    esperado: '40 órdenes en el control, 37 en la liquidación. No figuran: OR-88111, OR-88123 y OR-88134. Débitos: 8 órdenes por $210.820 (código mal cargado $158.500, falta firma o sello $41.000, débito parcial fuera de convenio $11.320).',
+    pide: '¿Te sirve la tabla «amable» para mandarle al socio? ¿Qué le cambiarías?',
+  },
+  {
+    id: 'C5', t: CL, fn: 'Conciliación bancaria', min: 15, titulo: 'Extracto del banco vs. planilla propia',
+    para: 'Hoy: se desglosan entradas y salidas del extracto y se comparan con la planilla. Con Claude: la lista de lo que está solo en uno de los dos.',
+    archivos: ['5-extracto-banco-noviembre.xlsx', '5-planilla-movimientos-noviembre.xlsx'],
+    pasos: [
+      'Bajá los dos archivos: el extracto tiene crédito y débito en columnas separadas; la planilla, un importe con signo.',
+      'Subilos a un chat nuevo y pegá el pedido.',
+      'Controlá uno de los movimientos que marque.',
+    ],
+    copias: [['Pedido', `Conciliá el extracto del banco de noviembre con mi planilla de movimientos.
+En el extracto, crédito y débito están en columnas separadas y el encabezado está en la fila 3; en la planilla hay un solo importe (negativo = salida). Cruzá por fecha e importe.
+Listá lo que está solo en la planilla, lo que está solo en el extracto y el saldo de cada uno.
+${REGLAS}`]],
+    esperado: 'Solo en la planilla: pagos a proveedor del 24/11 ($140.000) y del 26/11 ($126.000), que el banco todavía no debitó. Solo en el extracto: comisión de mantenimiento del 30/11 ($12.500) e impuesto Ley 25.413 del 28/11 ($8.340).',
+    pide: '¿Qué conciliación de tu trabajo harías así?',
+  },
+  {
+    id: 'C6', t: CL, fn: 'Tu Proyecto', min: 15, titulo: 'Un Proyecto para la comparación que más repetís',
+    para: 'La comparación que hacés todos los meses queda guardada con sus instrucciones: el mes que viene solo subís los archivos nuevos.',
+    pasos: [
+      'Elegí cuál de los casos se parece más a lo que hacés todos los meses.',
+      'En claude.ai: <b>Proyectos</b> → <b>Crear proyecto</b> y ponele el nombre de esa tarea.',
+      'En <b>Instrucciones</b> pegá la plantilla y completala con tu caso.',
+      'Probalo con los Excel de práctica: chat nuevo dentro del proyecto, subí los archivos y escribí «lo de siempre».',
+    ],
+    copias: [['Plantilla de instrucciones', `Trabajo en [puesto] de [círculo / FEMER / mutual].
+Todos los meses comparo [archivo A] con [archivo B].
+La clave para cruzarlos es [código / NUC / matrícula / número de orden / fecha e importe].
+Tené en cuenta: [títulos arriba, códigos con o sin puntos, columnas separadas…].
+Quiero encontrar: [nuevos, bajas, diferencias, lo que no figura…].
+Devolveme: [un Excel con una hoja por…].
+${REGLAS}`]],
+    planb: 'Si no ves «Proyectos», guardá la plantilla completa en un documento y pegala al principio de cada chat.',
+    pide: 'Copiá cómo te quedaron las instrucciones (sin datos reales).',
+  },
+  {
+    id: 'K1', t: CV, fn: 'Canva AI', min: 15, titulo: 'El aviso de los nuevos valores',
+    para: 'El resultado del caso 1 se comunica a los círculos con un aviso claro, sin diseñar de cero.',
+    pasos: [
+      'En canva.com, en la página de inicio, usá el cuadro de <b>Canva AI</b>.',
+      'Pegá el pedido y elegí una opción.',
+      'Corregí lo que haga falta y descargalo en PNG.',
+    ],
+    copias: [['Pedido', `Diseñá una publicación cuadrada para la Federación Médica de Entre Ríos que avise:
+«OS Litoral actualiza sus valores desde el 1 de enero: aumento general del 12 %. Consulta de guardia 15 %, cirugía de alta complejidad 18 %, resonancia sin cambios. Detalle completo en la mesa de entradas».
+Estilo institucional de salud, azul y blanco, letra grande. Sin fotos de personas.`]],
+    planb: 'Si no ves Canva AI, buscá la plantilla «comunicado» y cambiá los textos.',
+    pide: 'Pegá el enlace para ver el diseño (Compartir → Copiar enlace).',
+  },
+  {
+    id: 'K2', t: CV, fn: 'Creación masiva', min: 20, pro: true, titulo: 'Un aviso por círculo desde el Excel',
+    para: 'Con el resumen del caso 3, cada círculo recibe su aviso con su cantidad de internaciones y su importe.',
+    pasos: [
+      'Usá la hoja resumen del Excel que te devolvió Claude en el caso 3 (círculo, cantidad, importe).',
+      'En Canva hacé un diseño con el texto: «Círculo Médico A: 5 internaciones de OSER por $2.102.000».',
+      '<b>Aplicaciones</b> → <b>Creación masiva</b> → <b>Subir datos</b> y subí el Excel.',
+      'Clic derecho en cada texto que cambia → <b>Conectar datos</b> → elegí la columna. Después <b>Generar</b>.',
+    ],
+    planb: 'Sin Canva Pro: duplicá la página tres veces y cambiá los datos a mano. Anotá cuánto tardarías con los 10 círculos.',
+    pide: 'Pegá el enlace y contá en qué aviso de tu puesto la usarías.',
+  },
+];
+
+/* =================== estado =================== */
+let S = {};
+try { S = JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch (e) { S = {}; }
+S.r = S.r || {};
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) {} };
+const k = (m, campo) => `${m.id} ${m.fn.split(' (')[0]} - ${campo}`;
+
+/* =================== pintar =================== */
+function copiaHtml(titulo, texto, i) {
+  return `<div class="copia"><div class="tt">${esc(titulo)}<button data-copiar="${i}">Copiar</button></div><pre>${esc(texto)}</pre></div>`;
+}
+const textosCopia = [];
+function pintar() {
+  const cont = $('#misiones');
+  let html = '';
+  for (const t of [CL, CV]) {
+    html += t === CL
+      ? `<div class="seccion" id="claude"><h2>Claude</h2><p>claude.ai · cuenta gratuita · comparar planillas</p></div>`
+      : `<div class="seccion" id="canva"><h2>Canva</h2><p>canva.com · comunicar el resultado</p></div>`;
+    for (const m of MISIONES.filter((x) => x.t === t)) {
+      const copias = (m.copias || []).map(([ti, tx]) => { textosCopia.push(tx); return copiaHtml(ti, tx, textosCopia.length - 1); }).join('');
+      html += `<article class="mision ${m.t}" id="m-${m.id}">
+        <header><span class="num">${m.id}</span><div><h3>${esc(m.titulo)}</h3>
+          <div class="tags"><span class="tag fn">${esc(m.fn)}</span><span class="tag">${m.min} min</span>${m.pro ? '<span class="tag pro">Pro · tiene plan B</span>' : ''}</div></div></header>
+        <div class="cuerpo">
+          <div class="para"><b>Para qué le sirve a FEMER</b>${esc(m.para)}</div>
+          ${m.archivos ? `<div class="archivo">${m.archivos.map((f) => `<a class="arch" href="${ARCH}${f}" download>↓ ${esc(f)}</a>`).join('')}<span class="mono" style="font-size:11px;color:var(--dim)">datos inventados</span></div>` : ''}
+          <h4>Paso a paso</h4>
+          <ol class="pasos">${m.pasos.map((p) => `<li>${p}</li>`).join('')}</ol>
+          ${copias ? `<h4>Para copiar y pegar</h4>${copias}` : ''}
+          ${m.planb ? `<div class="planb"><b>Plan B:</b> ${esc(m.planb)}</div>` : ''}
+          ${m.esperado ? `<details class="esperado"><summary>Ver el resultado esperado</summary><div>${esc(m.esperado)}</div></details>` : ''}
+          <div class="entrega">
+            <div class="tit"><h4>Tu entrega</h4><label><input type="checkbox" data-k="${esc(k(m, 'hecha'))}" data-m="${m.id}"> La hice</label></div>
+            <label class="c">¿Qué obtuviste? <span style="text-transform:none;letter-spacing:0">${esc(m.pide)}</span><textarea data-k="${esc(k(m, 'resultado'))}"></textarea></label>
+            <div class="g2" style="margin-top:10px">
+              <label class="c">¿En qué tarea de tu puesto la usarías y cómo?<textarea data-k="${esc(k(m, 'en mi puesto'))}" placeholder="Contá la tarea concreta y qué cambiaría"></textarea></label>
+              <div><label class="c">¿Qué tan útil te resultó para tu trabajo?</label>
+                <div class="estrellas" data-k="${esc(k(m, 'utilidad'))}" style="margin-top:6px">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div>
+                <span class="mono" style="font-size:10.5px;color:var(--dim)">1 = nada · 5 = la voy a usar seguro</span></div>
+            </div>
+          </div>
+        </div></article>`;
+    }
+  }
+  cont.innerHTML = html;
+  $('#indice').innerHTML = [CL, CV].map((t) => `<div class="col ${t}"><h3>${t === CL ? 'Claude' : 'Canva'}</h3>${MISIONES.filter((m) => m.t === t).map((m) => `<a href="#m-${m.id}" data-ind="${m.id}"><span class="num">${m.id}</span>${esc(m.fn)}<span class="ok">○</span></a>`).join('')}</div>`).join('');
+  const opciones = '<option value="">Elegí un caso</option>' + MISIONES.map((m) => `<option>${esc(m.id + ' · ' + (m.t === CL ? 'Claude' : 'Canva') + ' · ' + m.fn)}</option>`).join('');
+  document.querySelectorAll('#cierre select').forEach((s) => { s.innerHTML = opciones; });
+  // valores guardados
+  document.querySelectorAll('[data-k]').forEach((el) => {
+    const v = S.r[el.dataset.k];
+    if (el.classList.contains('estrellas')) el.querySelectorAll('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.v) === v));
+    else if (el.type === 'checkbox') el.checked = v === true;
+    else if (v != null) el.value = v;
+  });
+  progreso();
+}
+
+function progreso() {
+  const hechas = MISIONES.filter((m) => S.r[k(m, 'hecha')] === true);
+  $('#prog').textContent = `${hechas.length} de ${MISIONES.length} misiones`;
+  $('#barra').style.width = (hechas.length / MISIONES.length * 100) + '%';
+  MISIONES.forEach((m) => {
+    const a = document.querySelector(`[data-ind="${m.id}"]`);
+    const ok = hechas.includes(m);
+    a.classList.toggle('hecha', ok); a.querySelector('.ok').textContent = ok ? '✓ hecha' : '○';
+  });
+  const cl = hechas.filter((m) => m.t === CL).length, cv = hechas.filter((m) => m.t === CV).length;
+  $('#resumenEnvio').textContent = `Claude ${cl} · Canva ${cv}` + (S.enviado ? ` · enviada el ${new Date(S.enviado).toLocaleString('es-AR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}` : '');
+}
+
+/* =================== eventos =================== */
+document.addEventListener('input', (e) => {
+  const el = e.target.closest('[data-k]');
+  if (!el || el.classList.contains('estrellas')) return;
+  S.r[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value;
+  guardar(); if (el.type === 'checkbox') progreso();
+});
+document.addEventListener('change', (e) => { if (e.target.matches('select[data-k]')) { S.r[e.target.dataset.k] = e.target.value; guardar(); } });
+document.addEventListener('click', async (e) => {
+  const est = e.target.closest('.estrellas button');
+  if (est) {
+    const cont = est.parentElement, v = Number(est.dataset.v);
+    S.r[cont.dataset.k] = S.r[cont.dataset.k] === v ? null : v; guardar();
+    cont.querySelectorAll('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.v) === S.r[cont.dataset.k]));
+    return;
+  }
+  const cp = e.target.closest('[data-copiar]');
+  if (cp) {
+    const texto = textosCopia[Number(cp.dataset.copiar)];
+    try { await navigator.clipboard.writeText(texto); }
+    catch (err) { const t = document.createElement('textarea'); t.value = texto; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    cp.textContent = '✓ Copiado'; setTimeout(() => { cp.textContent = 'Copiar'; }, 1600);
+    return;
+  }
+});
+$('#btnTema').onclick = () => {
+  const claro = document.documentElement.dataset.tema !== 'claro';
+  if (claro) document.documentElement.dataset.tema = 'claro'; else delete document.documentElement.dataset.tema;
+  try { localStorage.setItem('iec-tema', claro ? 'claro' : 'oscuro'); } catch (e) {}
+};
+$('#btnPdf').onclick = () => window.print();
+
+/* =================== cuenta del campus y envío =================== */
+function tokenCampus() {
+  try {
+    const s = JSON.parse(localStorage.getItem('mundo-iec-auth') || 'null');
+    const t = s?.access_token || s?.currentSession?.access_token;
+    return t && (!s.expires_at || s.expires_at * 1000 > Date.now()) ? t : null;
+  } catch (e) { return null; }
+}
+{
+  const m = location.hash.match(/pase=([A-Za-z0-9_.-]+)/);
+  if (m) { S.pase = m[1]; guardar(); history.replaceState(null, '', location.pathname + location.search); }
+}
+function pintarCuenta() {
+  const ok = S.pase || tokenCampus();
+  const c = $('#cuenta');
+  c.classList.toggle('mal', !ok);
+  c.innerHTML = ok
+    ? (S.nombre ? `Entrega a nombre de <b>${esc(S.nombre)}</b> (tu cuenta de Mundo IEC).` : 'La abriste desde Mundo IEC: lo que envíes queda a nombre de tu cuenta del campus.')
+    : 'Para que la entrega quede a tu nombre, abrí esta actividad desde <a href="/campus">Mundo IEC</a> (en la clase 6) o entrá al campus en este navegador. Mientras tanto podés trabajar: todo se guarda acá.';
+}
+$('#btnEnviar').onclick = async () => {
+  const b = $('#btnEnviar');
+  const respuestas = {};
+  for (const [clave, v] of Object.entries(S.r)) if (v !== '' && v != null && v !== false) respuestas[clave] = v;
+  if (!Object.keys(respuestas).length) { $('#res').innerHTML = '<div class="error"><b>Todavía no hay nada para enviar.</b> Completá al menos una misión.</div>'; return; }
+  b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    const tk = tokenCampus();
+    const r = await fetch(`/api/campus/formularios/${FORMULARIO}/actividad`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...(tk ? { Authorization: 'Bearer ' + tk } : {}) },
+      body: JSON.stringify({ pase: S.pase || undefined, sitio: $('#sitio').value, respuestas }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'No se pudo enviar.');
+    S.enviado = new Date().toISOString(); if (j.nombre) S.nombre = j.nombre; guardar(); progreso(); pintarCuenta();
+    $('#res').innerHTML = `<div class="ok"><b>${j.actualizado ? '✓ Entrega actualizada.' : '✓ ¡Entrega enviada!'}</b> Si seguís con más misiones, volvé a enviar y se actualiza.</div>`;
+  } catch (e) {
+    $('#res').innerHTML = `<div class="error"><b>No se pudo enviar.</b> ${esc(e.message)} Si sigue fallando, usá «Guardar en PDF» y entregalo en clase.</div>`;
+  } finally { b.disabled = false; b.textContent = 'Enviar mi entrega'; }
+};
+
+pintar();
+pintarCuenta();
+</script>
+</body>
+</html>

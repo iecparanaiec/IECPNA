@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 6 · Claude gratis para comparar planillas · FEMER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070B18;
+  --bg2:#0C1328;
+  --panel:rgba(255,255,255,.035);
+  --panel2:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.09);
+  --text:#EEF2FF;
+  --muted:#93A0C0;
+  --dim:#5B6788;
+  --teal:#2DD4BF;
+  --cyan:#38BDF8;
+  --amber:#F59E0B;
+  --rose:#FB7185;
+  --violet:#A78BFA;
+  --ease:cubic-bezier(.16,.84,.24,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden;
+  font-family:'Inter',system-ui,Segoe UI,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+
+/* ---------- fondo vivo ---------- */
+#bg{position:fixed;inset:0;z-index:0}
+.glow{position:fixed;width:1100px;height:1100px;border-radius:50%;filter:blur(140px);opacity:.22;z-index:0;
+  transition:transform 1.6s var(--ease),background 1.6s var(--ease);pointer-events:none}
+.glow.g1{background:var(--teal);left:-300px;top:-400px}
+.glow.g2{background:#3B5BDB;right:-350px;bottom:-450px}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* ---------- escenario 16:9 ---------- */
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;z-index:2;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:112px 140px 120px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:scale(.985);
+  transition:opacity .7s var(--ease),transform .9s var(--ease),visibility 0s .7s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .7s var(--ease),transform .9s var(--ease),visibility 0s}
+
+/* entrada escalonada */
+[data-a]{opacity:0}
+.slide.active [data-a]{animation:enter .9s var(--ease) both;animation-delay:calc(var(--d,0) * 1ms)}
+.slide.active [data-a="fade"]{animation-name:fade}
+.slide.active [data-a="left"]{animation-name:fromLeft}
+.slide.active [data-a="pop"]{animation-name:pop}
+@keyframes enter{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes fromLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+
+/* ---------- tipografía ---------- */
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:21px;letter-spacing:.28em;text-transform:uppercase;color:var(--teal);
+  display:flex;align-items:center;gap:18px;margin-bottom:26px}
+.eyebrow::before{content:"";width:44px;height:2px;background:linear-gradient(90deg,var(--teal),transparent)}
+h1,h2,h3,.disp{font-family:'Space Grotesk',sans-serif;letter-spacing:-.02em}
+h1{font-size:156px;line-height:.95;font-weight:700}
+h2{font-size:74px;line-height:1.04;font-weight:600;max-width:1500px}
+h3{font-size:34px;font-weight:600;line-height:1.15}
+p{font-size:28px;line-height:1.45;color:var(--muted)}
+.grad{background:linear-gradient(100deg,#EEF2FF 0%,var(--teal) 45%,var(--cyan) 75%,var(--violet) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.hl{color:var(--teal)}
+.amb{color:var(--amber)}
+.head{margin-bottom:56px}
+.sub{font-size:30px;color:var(--muted);margin-top:22px;max-width:1300px}
+.foot{margin-top:auto;font-size:22px;color:var(--dim);font-family:'JetBrains Mono',monospace;letter-spacing:.04em}
+
+/* ---------- componentes ---------- */
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:34px;
+  position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(600px 200px at 0% 0%,rgba(45,212,191,.10),transparent 60%)}
+.chip{display:inline-flex;align-items:center;gap:10px;font-size:20px;font-weight:600;padding:8px 16px;border-radius:999px;
+  background:rgba(45,212,191,.12);color:var(--teal);border:1px solid rgba(45,212,191,.25);white-space:nowrap}
+.chip.amb{background:rgba(245,158,11,.12);color:var(--amber);border-color:rgba(245,158,11,.28)}
+.chip.dim{background:rgba(255,255,255,.05);color:var(--muted);border-color:var(--line)}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* portada */
+.cover-meta{display:flex;gap:70px;margin-top:auto}
+.cover-meta .n{font-family:'Space Grotesk';font-size:84px;font-weight:700;line-height:1;color:var(--text)}
+.cover-meta .l{font-size:22px;color:var(--muted);margin-top:10px;font-family:'JetBrains Mono';letter-spacing:.06em;text-transform:uppercase}
+
+/* cita */
+.quote{font-family:'Space Grotesk';font-size:88px;line-height:1.1;font-weight:500;letter-spacing:-.025em;max-width:1600px}
+.quote .w{display:inline-block;opacity:0;transform:translateY(30px);filter:blur(8px)}
+.slide.active .quote .w{animation:word .8s var(--ease) forwards;animation-delay:calc(var(--i)*55ms + 200ms)}
+@keyframes word{to{opacity:1;transform:none;filter:none}}
+.quote .w.k{color:var(--teal)}
+
+/* puestos */
+.people{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.person{display:flex;flex-direction:column;gap:14px;padding:26px 26px}
+.person .chip{white-space:normal}
+.person .top{display:flex;align-items:center;gap:20px}
+.av{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:30px;
+  color:#04121A;background:linear-gradient(135deg,var(--teal),var(--cyan));flex:none}
+.person .nm{font-family:'Space Grotesk';font-size:34px;font-weight:600}
+.person .org{font-size:21px;color:var(--muted)}
+.person .row{font-size:22px;color:var(--muted)}
+.person .row b{color:var(--text);font-weight:500}
+
+/* matriz de dolores */
+.matrix{display:grid;grid-template-columns:230px repeat(6,1fr);row-gap:10px;column-gap:10px;align-items:center}
+.matrix .cell{height:52px}
+.mh{font-size:20px;color:var(--muted);text-align:center;line-height:1.25}
+.mh b{display:block;font-family:'Space Grotesk';font-size:38px;color:var(--text);margin-bottom:4px}
+.mn{font-family:'Space Grotesk';font-size:30px;font-weight:600}
+.cell{height:62px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.025)}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 7px rgba(45,212,191,.14),0 0 26px rgba(45,212,191,.7);opacity:0}
+.slide.active .dot{animation:pop .6s var(--ease) both;animation-delay:calc(var(--d)*1ms)}
+.tot{font-family:'Space Grotesk';font-size:34px;font-weight:700;text-align:center;color:var(--teal)}
+.mtot{font-size:20px;color:var(--dim);font-family:'JetBrains Mono';text-transform:uppercase;letter-spacing:.08em}
+
+/* barras */
+.bars{display:flex;flex-direction:column;gap:20px}
+.bar{display:grid;grid-template-columns:520px 1fr 120px;align-items:center;gap:30px}
+.bar .lb{font-size:25px;color:var(--text)}
+.bar .lb span{color:var(--muted);font-size:21px;display:block}
+.track{position:relative;height:44px;border-radius:12px;background:rgba(255,255,255,.04);overflow:hidden}
+.track .z{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.12)}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:12px;
+  background:linear-gradient(90deg,#3B5BDB,#7C8CF8);transition:width 1.4s var(--ease)}
+.fill.t{background:linear-gradient(90deg,#0E9F8E,var(--teal),#7FF0E0);box-shadow:0 0 30px rgba(45,212,191,.45)}
+.slide.active .fill{width:var(--w);transition-delay:calc(var(--d,0)*1ms)}
+.bar .v{font-family:'Space Grotesk';font-size:40px;font-weight:700;text-align:right}
+.zones{display:grid;grid-template-columns:520px 1fr 120px;gap:30px;margin-bottom:8px}
+.zl{position:relative;height:26px}
+.zl span{position:absolute;transform:translateX(-50%);font-size:18px;color:var(--dim);font-family:'JetBrains Mono'}
+
+/* fórmula */
+.stack{display:flex;height:150px;border-radius:20px;overflow:hidden;gap:6px}
+.seg{display:flex;flex-direction:column;justify-content:center;padding:0 28px;position:relative;transform-origin:left;
+  transform:scaleX(0);transition:transform 1s var(--ease)}
+.slide.active .seg{transform:none;transition-delay:calc(var(--d)*1ms)}
+.seg .p{font-family:'Space Grotesk';font-size:46px;font-weight:700;color:#04121A;line-height:1}
+.seg .t{font-size:21px;color:#062A27;font-weight:600;margin-top:6px}
+.scale{display:grid;grid-template-columns:20fr 20fr 20fr 20fr 20fr;gap:6px;margin-top:22px}
+.sc{padding:20px 22px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.sc .r{font-family:'JetBrains Mono';font-size:20px;color:var(--dim)}
+.sc .n{font-family:'Space Grotesk';font-size:27px;font-weight:600;margin-top:6px}
+.formula{font-family:'JetBrains Mono';font-size:30px;color:var(--text);padding:26px 34px;border-radius:16px;
+  background:rgba(0,0,0,.25);border:1px solid var(--line);margin-top:34px}
+.formula i{font-style:normal;color:var(--teal)}
+
+/* gauge */
+.gaugewrap{display:grid;grid-template-columns:620px 1fr;gap:90px;align-items:center}
+.gauge{position:relative;width:560px;height:560px}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge .bgc{stroke:rgba(255,255,255,.07)}
+.gauge .fg{stroke:url(#gg);stroke-linecap:round;stroke-dasharray:1508;stroke-dashoffset:1508;transition:stroke-dashoffset 2s var(--ease) .3s;
+  filter:drop-shadow(0 0 18px rgba(45,212,191,.6))}
+.slide.active .gauge .fg{stroke-dashoffset:calc(1508 - 1508 * .88)}
+.gauge .ghost{stroke:rgba(124,140,248,.55);stroke-linecap:round;stroke-dasharray:1508;stroke-dashoffset:1508;transition:stroke-dashoffset 1.2s var(--ease)}
+.slide.active .gauge .ghost{stroke-dashoffset:calc(1508 - 1508 * .5)}
+.gauge .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge .big{font-family:'Space Grotesk';font-size:190px;font-weight:700;line-height:.9}
+.gauge .cap{font-size:24px;color:var(--teal);font-family:'JetBrains Mono';letter-spacing:.2em;text-transform:uppercase;margin-top:8px}
+.vs{display:flex;align-items:center;gap:22px;margin:26px 0 40px}
+.vs .a{font-family:'Space Grotesk';font-size:56px;font-weight:700;color:#7C8CF8}
+.vs .b{font-family:'Space Grotesk';font-size:56px;font-weight:700;color:var(--teal)}
+.vs .ar{font-size:44px;color:var(--dim)}
+
+/* dumbbell IIO */
+.db{display:flex;flex-direction:column;gap:12px}
+.dbr{display:grid;grid-template-columns:210px 1fr;align-items:center;gap:26px;height:56px}
+.dbr .nm{font-size:26px;font-family:'Space Grotesk';font-weight:600}
+.dbr.g .nm{color:var(--teal)}
+.dbt{position:relative;height:62px}
+.band{position:absolute;top:-6px;bottom:-6px}
+.dbline{position:absolute;top:29px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--amber),var(--teal));
+  transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease)}
+.slide.active .dbline{transform:none;transition-delay:calc(var(--d)*1ms + 300ms)}
+.pt{position:absolute;top:31px;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%}
+.pt.h{background:var(--amber);box-shadow:0 0 18px rgba(245,158,11,.7)}
+.pt.m{background:var(--teal);box-shadow:0 0 22px rgba(45,212,191,.8);opacity:0;transition:opacity .4s}
+.slide.active .pt.m{opacity:1;transition-delay:calc(var(--d)*1ms + 1300ms)}
+.pt .lab{position:absolute;top:-38px;left:50%;transform:translateX(-50%);font-family:'Space Grotesk';font-weight:700;font-size:24px;white-space:nowrap}
+.pt.h .lab{color:var(--amber)}
+.pt.m .lab{color:var(--teal)}
+.lvls{display:grid;grid-template-columns:210px 1fr;gap:26px;margin-top:6px}
+.lvlax{position:relative;height:34px}
+.lvlax span{position:absolute;font-size:18px;color:var(--dim);font-family:'JetBrains Mono';transform:translateX(-50%);white-space:nowrap}
+
+/* horas */
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.hcell{padding:38px 34px}
+.hcell .n{font-family:'Space Grotesk';font-size:136px;font-weight:700;line-height:.9;letter-spacing:-.04em}
+.hcell .n small{font-size:52px;color:var(--muted);margin-left:6px}
+.hcell .l{font-size:23px;margin-top:16px;color:var(--muted)}
+.hbar{display:flex;height:70px;border-radius:16px;overflow:hidden;margin-top:56px;background:rgba(255,255,255,.04)}
+.hb{height:100%;display:flex;align-items:center;padding-left:24px;font-size:22px;font-weight:600;white-space:nowrap;
+  transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease)}
+.slide.active .hb{transform:none;transition-delay:calc(var(--d)*1ms)}
+.hb.keep{background:rgba(124,140,248,.35);color:#E0E5FF}
+.hb.hv{background:linear-gradient(90deg,#0E9F8E,var(--teal));color:#04121A}
+.hb.rest{background:rgba(45,212,191,.35);color:#D8FFF8}
+.warn{display:flex;gap:20px;align-items:flex-start;margin-top:40px;padding:24px 30px;border-radius:16px;
+  background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25)}
+.warn p{font-size:24px;color:#F5D7A6}
+
+/* herramientas */
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.tool{display:flex;flex-direction:column;gap:10px;padding:26px 30px}
+.tool .L{font-family:'Space Grotesk';font-size:54px;font-weight:700;line-height:.9;color:var(--teal);opacity:.9}
+.tool.star{border-color:rgba(45,212,191,.45);box-shadow:0 0 0 1px rgba(45,212,191,.2),0 30px 80px -30px rgba(45,212,191,.45)}
+.tool .w{font-family:'JetBrains Mono';font-size:20px;color:var(--muted)}
+.avs{display:flex;margin-top:auto;padding-top:6px}
+.avs .av{width:46px;height:46px;font-size:17px;margin-right:-8px;border:3px solid var(--bg2)}
+.person .av{font-size:26px}
+
+/* lo construido */
+.built{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.bcard{display:flex;flex-direction:column;gap:8px;padding:20px 22px}
+.bcard .hd{display:flex;align-items:center;gap:14px}
+.bcard .av{width:52px;height:52px;font-size:21px}
+.bcard .who{font-size:20px;color:var(--muted);font-family:'JetBrains Mono'}
+.bcard h3{font-size:25px;padding-right:46px}
+.bcard .tl2{position:absolute;top:22px;right:24px;font-family:'Space Grotesk';font-weight:700;font-size:30px;color:rgba(45,212,191,.55)}
+.bcard .ds{font-size:20px;line-height:1.4;color:var(--muted)}
+.bcard .nx{font-size:19px;color:var(--text);margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.bcard .nx b{color:var(--teal);font-weight:600}
+.bcard .chip{white-space:normal;font-size:18px;padding:6px 12px;align-self:flex-start}
+.legend{display:flex;gap:28px;margin-top:22px;font-size:20px;color:var(--muted)}
+
+/* matriz impacto esfuerzo */
+.mx{display:grid;grid-template-columns:1080px 1fr;gap:70px}
+.plot{position:relative;height:620px;margin-top:30px;border-left:2px solid rgba(255,255,255,.18);border-bottom:2px solid rgba(255,255,255,.18)}
+.q{position:absolute;width:50%;height:50%;padding:22px 26px;font-family:'JetBrains Mono';font-size:19px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.q.qw{left:0;top:0;background:rgba(45,212,191,.06);color:var(--teal)}
+.q.ga{right:0;top:0;background:rgba(124,140,248,.06);color:#9AA6FF;text-align:right}
+.q.bi{left:0;bottom:0}
+.q.ev{right:0;bottom:0;text-align:right}
+.bub{position:absolute;transform:translate(-50%,50%);display:flex;align-items:center;gap:12px}
+.bub .c{width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:28px;color:#04121A;
+  background:var(--teal);box-shadow:0 0 30px rgba(45,212,191,.45)}
+.bub.p .c{background:#7C8CF8;box-shadow:0 0 30px rgba(124,140,248,.45)}
+.bub .t{font-size:21px;color:var(--text);white-space:nowrap;background:rgba(7,11,24,.7);padding:4px 10px;border-radius:8px}
+.axl{position:absolute;font-family:'JetBrains Mono';font-size:19px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.list{display:flex;flex-direction:column;gap:22px}
+.li{display:flex;gap:18px;align-items:flex-start}
+.li .k{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:24px;color:#04121A;background:var(--teal)}
+.li .k.p{background:#7C8CF8}
+.li p{font-size:23px;line-height:1.35}
+.li p b{color:var(--text);font-weight:600}
+
+/* línea de estaciones */
+.tl{position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:18px;margin-top:20px}
+.tl .rail{position:absolute;left:3%;right:3%;top:44px;height:3px;background:rgba(255,255,255,.08);border-radius:3px}
+.tl .prog{position:absolute;left:3%;top:44px;height:3px;width:0;background:linear-gradient(90deg,var(--teal),var(--cyan));
+  box-shadow:0 0 18px rgba(45,212,191,.7);transition:width 2.4s var(--ease) .3s}
+.slide.active .tl .prog{width:94%}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.node{width:90px;height:90px;border-radius:50%;display:grid;place-items:center;font-family:'Space Grotesk';font-size:40px;font-weight:700;
+  background:var(--bg2);border:2px solid rgba(45,212,191,.5);color:var(--teal);z-index:1}
+.st.done .node{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--dim)}
+.st.now .node{background:var(--teal);color:#04121A;box-shadow:0 0 0 10px rgba(45,212,191,.15),0 0 40px rgba(45,212,191,.8)}
+.st .nm{font-family:'JetBrains Mono';font-size:18px;letter-spacing:.14em;text-transform:uppercase;color:var(--text)}
+.st.done .nm{color:var(--dim)}
+.st .tx{font-size:21px;line-height:1.38;color:var(--muted)}
+.st .here{position:absolute;top:-46px;font-family:'JetBrains Mono';font-size:17px;color:var(--teal);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.teams{display:flex;gap:22px;margin-top:auto}
+.team{flex:1;padding:22px 26px}
+.team b{font-family:'Space Grotesk';font-size:24px;color:var(--teal)}
+.team p{font-size:21px;margin-top:6px}
+
+/* acuerdos */
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:28px}
+.rule{display:flex;gap:28px;padding:38px}
+.ic{flex:none;width:76px;height:76px;border-radius:20px;display:grid;place-items:center;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.3)}
+.ic svg{width:38px;height:38px;stroke:var(--teal);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rule p{font-size:24px;margin-top:10px}
+
+/* cierre */
+.measure{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:60px}
+.ms{padding:34px}
+.ms .n{font-family:'Space Grotesk';font-size:72px;font-weight:700;color:var(--teal);line-height:1}
+.ms p{font-size:26px;color:var(--text);margin-top:16px}
+
+/* ---------- UI ---------- */
+#ui{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:18px;padding:18px 26px;
+  opacity:.25;transition:opacity .3s}
+#ui:hover{opacity:1}
+#dots{display:flex;gap:8px;flex:1}
+#dots button{flex:1;height:5px;border:0;border-radius:4px;background:rgba(255,255,255,.14);cursor:pointer;transition:background .3s}
+#dots button.on{background:var(--teal)}
+#dots button.past{background:rgba(45,212,191,.4)}
+#count{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);min-width:64px;text-align:right}
+#hint{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim)}
+#notes{position:fixed;left:50%;bottom:54px;transform:translateX(-50%) translateY(20px);width:min(900px,90vw);z-index:6;
+  background:rgba(12,19,40,.94);border:1px solid var(--line);border-radius:14px;padding:18px 22px;font-size:16px;line-height:1.5;
+  color:#C9D3E6;opacity:0;pointer-events:none;transition:.3s;backdrop-filter:blur(10px)}
+#notes.on{opacity:1;transform:translateX(-50%)}
+#notes b{color:var(--teal);font-family:'JetBrains Mono';font-size:12px;letter-spacing:.15em;text-transform:uppercase;display:block;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+.k{display:block;font-family:'JetBrains Mono',monospace;font-size:21px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+.th{display:flex;align-items:center;gap:40px;margin-bottom:44px}
+.th h2{font-size:80px}
+.tn{font-family:'Space Grotesk';font-weight:700;font-size:170px;line-height:.8;color:var(--teal);min-width:130px;letter-spacing:-.05em}
+.tq{font-size:32px;margin-top:12px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:30px;min-height:500px}
+.tl1{display:grid;grid-template-rows:1fr 1fr;gap:26px}
+.tg .card p{font-size:35px;line-height:1.36;color:var(--text)}
+.hoy .k{color:var(--amber)}
+.hoy{border-color:rgba(245,158,11,.3)}
+.con{border-color:rgba(45,212,191,.4)}
+.pr{background:rgba(0,0,0,.3)}
+.pr .k{color:var(--violet)}
+.ojo{margin-top:30px;font-size:26px;color:var(--muted)} .ojo b{color:var(--amber);font-weight:600}
+.c4{display:grid;grid-template-columns:1fr 1fr;gap:30px} .c3{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.c4 .card{padding:48px 44px;min-height:270px}.c3 .card{padding:48px 44px;min-height:400px}
+.c4 h3,.c3 h3{font-size:44px;margin-bottom:16px}
+.c4 p,.c3 p{font-size:34px} .c3 p b{color:var(--text);font-weight:600}
+.pn{font-family:'Space Grotesk';font-size:110px;font-weight:700;line-height:.9;color:var(--teal);margin-bottom:22px}
+.top10{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:16px 26px}
+.it{display:flex;align-items:center;gap:28px;padding:17px 28px}
+.it span{font-family:'Space Grotesk';font-size:54px;font-weight:700;color:var(--teal);width:70px;line-height:1}
+.it b{font-family:'Space Grotesk';font-size:34px;font-weight:600} .it p{font-size:25px;line-height:1.3}
+.els{display:flex;flex-direction:column;gap:14px}
+.el{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;padding:17px 28px;border-radius:18px;background:var(--panel2);border:1px solid var(--line)}
+.el p{font-size:32px;color:var(--text);display:flex;align-items:center;gap:22px}
+.el i{font-style:normal;font-family:'Space Grotesk';font-weight:700;font-size:30px;width:56px;height:56px;border-radius:15px;display:grid;place-items:center;background:var(--amber);color:#1A1204}
+.el span{font-size:36px;color:var(--dim)} .el b{font-size:32px;font-weight:600;color:var(--teal)}
+.measure .ms p{font-size:29px}
+
+.ag{display:grid;grid-template-columns:1.42fr 1fr;gap:34px;flex:1;min-height:0;align-items:start;margin-top:10px}
+.ps{list-style:none;display:flex;flex-direction:column;gap:12px}.ps li{display:flex;gap:22px;align-items:center;padding:12px 24px;border-radius:18px;background:var(--panel2);border:1px solid var(--line)}.ps i{font-style:normal;flex:none;width:54px;height:54px;border-radius:15px;display:grid;place-items:center;background:var(--teal);color:#04121A;font:700 30px 'Space Grotesk'}.ps p{font-size:29px;line-height:1.28;color:var(--text)}.ps b{color:var(--teal);font-weight:600}
+.ac{display:flex;flex-direction:column;gap:20px}.ac .card{padding:24px 28px}.ac .k{font-size:19px;margin-bottom:9px}.ac p,.ac li{font-size:27px;line-height:1.32;color:var(--text)}.ac ul{list-style:none}.ac b{color:var(--teal);font-weight:600}
+.res{border-color:rgba(167,139,250,.5);cursor:pointer}.res .k{color:var(--violet)}.res p{filter:blur(13px);opacity:.5;transition:.3s;user-select:none}.res em{position:absolute;left:0;right:0;top:56%;text-align:center;font-style:normal;font-size:25px;font-weight:600;color:var(--text)}.res.ver p{filter:none;opacity:1}.res.ver em{display:none}
+.dif .card p{display:flex;gap:18px;align-items:baseline;font-size:32px;color:var(--text);padding:13px 0;border-top:1px solid var(--line)}.dif p b{color:var(--teal)!important;min-width:34px}.dif p span{margin-left:auto;font-size:25px;color:var(--muted);white-space:nowrap}
+
+.tq b{color:var(--text);font-weight:600} .tq b.hl{color:var(--teal)}
+.c4 .card{padding:34px 40px;min-height:300px} .c4 .pn{font-size:64px;margin-bottom:12px}
+.ms1{padding-top:70px;padding-bottom:70px} .ms1 .th{margin-bottom:20px} .ms1 .tn{font-size:140px}
+.mw{flex:1;display:flex;align-items:center;min-height:0} .mapa{width:1640px;display:block;overflow:visible}
+.mt{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;font:500 25px/1.18 Inter,sans-serif;color:#EEF2FF}
+.mv{fill:none;stroke:#7C89AB;stroke-width:3} .mf{font:700 19px 'Space Grotesk';fill:#1A1204;text-anchor:middle} .mi{font:700 23px 'Space Grotesk';fill:#04121A;text-anchor:middle} .mn2{font:600 23px Inter;fill:#EEF2FF;text-anchor:middle}
+.imp{display:grid;grid-template-columns:1.55fr 1.12fr 1fr 1.05fr;gap:20px;margin-top:20px}
+.imp .card{padding:24px 26px} .imp .k{font-size:18px;letter-spacing:.08em;margin-bottom:10px} .imp .k sup{font-size:18px}
+.imp .qh p{font-size:29px;line-height:1.3;color:var(--text)}
+.me b{font-family:'Space Grotesk';font-size:49px;font-weight:700;white-space:nowrap;display:block;line-height:1.1} .me p{font-size:24px;line-height:1.25;margin-top:8px}
+.pie{font-size:22px;color:var(--muted);margin-top:16px}
+.tb{width:100%;border-collapse:collapse;font-size:28px} .tb th{font:500 20px 'JetBrains Mono';color:var(--muted);text-align:left;padding:8px 14px} .tb td{padding:11px 14px;border-top:1px solid var(--line);white-space:nowrap} .tb b{font-weight:600} .mu{color:var(--muted)}
+
+/* ================= clase 6: Claude y Canva ================= */
+:root{--cl:#F0A07A;--cv:#A78BFA}
+.ey-cl{color:var(--cl)}.ey-cl::before{background:linear-gradient(90deg,var(--cl),transparent)}
+.ey-cv{color:var(--cv)}.ey-cv::before{background:linear-gradient(90deg,var(--cv),transparent)}
+.t-cl{color:var(--cl)}.t-cv{color:var(--cv)}
+.fx{display:grid;grid-template-columns:780px 1fr;gap:70px;flex:1;min-height:0;align-items:center}
+.fx h2{font-size:68px;margin-bottom:22px}
+.fx .lead{font-size:30px;color:var(--muted);margin-bottom:30px}
+.fx .lead b{color:var(--text);font-weight:600}
+.steps{list-style:none;display:flex;flex-direction:column;gap:16px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:18px;font-size:26px;line-height:1.35;color:var(--text)}
+.steps li::before{content:counter(s);flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:'JetBrains Mono';font-size:21px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted)}
+.cl .steps li::before{color:var(--cl);border-color:rgba(240,160,122,.35);background:rgba(240,160,122,.08)}
+.cv .steps li::before{color:var(--cv);border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.08)}
+.uso{margin-top:30px;padding:20px 26px;border-radius:16px;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.22);font-size:24px;color:#BFF5EC}
+.uso b{font-family:'JetBrains Mono';font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);display:block;margin-bottom:4px}
+.pill{display:inline-flex;align-items:center;gap:10px;font-family:'JetBrains Mono';font-size:18px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:14px;vertical-align:middle;letter-spacing:.04em}
+.pill.pro{color:var(--amber);border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08)}
+
+/* maqueta de pantalla */
+.win{background:#0E1530;border:1px solid rgba(255,255,255,.12);border-radius:22px;overflow:hidden;box-shadow:0 40px 120px -40px rgba(0,0,0,.8)}
+.win .wbar{display:flex;align-items:center;gap:9px;padding:14px 18px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--line);font-family:'JetBrains Mono';font-size:17px;color:var(--dim)}
+.win .wbar i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.14)}
+.win .wbar span{margin-left:12px}
+.win .in{padding:26px 28px}
+/* chat */
+.msg{max-width:88%;padding:16px 20px;border-radius:18px;font-size:22px;line-height:1.4;margin-bottom:16px}
+.msg.u{margin-left:auto;background:rgba(255,255,255,.08);color:var(--text);border-bottom-right-radius:6px}
+.msg.a{background:rgba(240,160,122,.08);border:1px solid rgba(240,160,122,.22);color:#F3E3DA;border-bottom-left-radius:6px}
+.msg .src{display:inline-block;margin-top:8px;font-family:'JetBrains Mono';font-size:16px;color:var(--cl)}
+.side{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.side span{font-family:'JetBrains Mono';font-size:16px;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted)}
+/* checklist */
+.ck{display:flex;align-items:center;gap:16px;font-size:24px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ck i{width:30px;height:30px;border-radius:8px;border:2px solid var(--dim);flex:none;display:grid;place-items:center;font-style:normal;font-size:20px}
+.ck.on i{background:var(--teal);border-color:var(--teal);color:#04121A}
+.ck.no{color:var(--rose)}
+.ck.no i{border-color:var(--rose)}
+.sel{display:flex;gap:10px;margin-bottom:12px}
+.sel span{font-size:20px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);color:var(--muted)}
+.sel span.on{background:rgba(240,160,122,.14);border-color:rgba(240,160,122,.5);color:var(--text)}
+.banner{margin-top:18px;padding:16px 20px;border-radius:14px;font-size:23px;font-weight:600;background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.4);color:#FDA4AF}
+/* barras de débitos */
+.dbx .bar{grid-template-columns:330px 1fr 150px;gap:22px}
+.dbx .bar .lb{font-size:23px}
+.dbx .bar .v{font-size:30px}
+.tot3{display:flex;gap:40px;margin-bottom:30px}
+.tot3 div{font-size:20px;color:var(--muted);font-family:'JetBrains Mono';text-transform:uppercase;letter-spacing:.06em}
+.tot3 b{display:block;font-family:'Space Grotesk';font-size:46px;color:var(--text);letter-spacing:-.02em;text-transform:none}
+/* documento */
+.docs{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:start}
+.paper{background:#F8FAFC;color:#0F172A;border-radius:12px;padding:30px 32px;box-shadow:0 30px 80px -30px rgba(0,0,0,.8);font-size:17px;line-height:1.5}
+.paper h4{font-family:'Space Grotesk';font-size:24px;margin-bottom:4px}
+.paper .m{color:#64748B;font-size:15px;margin-bottom:14px}
+.paper ul{padding-left:20px;margin:10px 0}
+.paper table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.paper td{border:1px solid #CBD5E1;padding:5px 8px}
+.paper .f{margin-top:16px;font-weight:600}
+.file{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font-family:'JetBrains Mono';font-size:17px;padding:8px 14px;border-radius:10px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.4);color:#BFDBFE}
+.wa{background:#0B2B24;border-radius:20px;padding:20px}
+.wa .b{background:#065F46;color:#ECFDF5;border-radius:14px 14px 14px 4px;padding:16px 18px;font-size:19px;line-height:1.45}
+.wa .h{font-family:'JetBrains Mono';font-size:15px;color:#6EE7B7;margin-bottom:12px}
+/* fuentes */
+.cites{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.cite{display:flex;gap:14px;align-items:center;font-size:19px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted)}
+.cite b{font-family:'JetBrains Mono';color:var(--cl);font-size:17px}
+.cite .ok{margin-left:auto;color:var(--teal);font-family:'JetBrains Mono';font-size:16px}
+.cite .nq{margin-left:auto;color:var(--amber);font-family:'JetBrains Mono';font-size:16px}
+sup{font-family:'JetBrains Mono';font-size:15px;color:var(--cl)}
+/* portadas de sección */
+.sec{justify-content:center}
+.sec h1{font-size:170px}
+.fnlist{display:flex;flex-wrap:wrap;gap:16px;margin-top:56px}
+.fnlist span{font-size:28px;padding:14px 26px;border-radius:999px;border:1px solid var(--line);background:var(--panel2)}
+.fnlist span b{font-family:'JetBrains Mono';font-size:20px;margin-right:12px}
+.sec.cl .fnlist b{color:var(--cl)}.sec.cv .fnlist b{color:var(--cv)}
+/* Canva AI */
+.prompt{display:flex;gap:16px;align-items:center;padding:20px 24px;border-radius:18px;background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.35);font-size:22px;color:var(--text);margin-bottom:24px}
+.prompt i{font-style:normal;font-size:28px;color:var(--cv)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tile{aspect-ratio:1;border-radius:16px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.tile .tk{font-family:'JetBrains Mono';font-size:14px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.tile .t{font-family:'Space Grotesk';font-weight:700;font-size:30px;line-height:1.05}
+.tile .d{font-size:17px;opacity:.9}
+.t1{background:linear-gradient(160deg,#1D4ED8,#1E3A8A);color:#fff}
+.t2{background:#F8FAFC;color:#1E3A8A;border:6px solid #1D4ED8}
+.t3{background:linear-gradient(160deg,#0EA5E9,#2563EB);color:#fff}
+.tile.sel2{outline:4px solid var(--cv);outline-offset:4px}
+/* formatos */
+.fmts{display:flex;align-items:flex-end;gap:26px}
+.fmt{border-radius:12px;background:linear-gradient(160deg,#1D4ED8,#1E3A8A);color:#fff;padding:16px;display:flex;flex-direction:column;justify-content:space-between;font-family:'Space Grotesk';font-weight:700}
+.fmt small{font-family:'JetBrains Mono';font-weight:500;font-size:14px;opacity:.8;letter-spacing:.06em}
+.fmt span{font-size:20px;line-height:1.1}
+.fmt + .lbl{display:none}
+.fcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.fcol p{font-size:18px;font-family:'JetBrains Mono';color:var(--muted);text-align:center}
+.brandkit{display:flex;gap:14px;align-items:center;margin-top:30px;padding:18px 22px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);font-size:21px;color:var(--muted)}
+.sw{width:42px;height:42px;border-radius:10px}
+/* creación masiva */
+.bulk{display:grid;grid-template-columns:420px 70px 1fr;align-items:center;gap:10px}
+.csv{font-family:'JetBrains Mono';font-size:16px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.csv div{display:grid;grid-template-columns:1.4fr 1fr .6fr;padding:9px 14px;border-bottom:1px solid var(--line);color:var(--muted)}
+.csv div:first-child{background:rgba(167,139,250,.14);color:var(--text)}
+.arrow{font-size:60px;color:var(--cv);text-align:center}
+.minis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.mini{aspect-ratio:5/4;border-radius:10px;background:linear-gradient(160deg,#1D4ED8,#1E3A8A);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+.mini b{font-family:'Space Grotesk';font-size:17px;line-height:1.05}
+.mini span{font-size:12.5px;opacity:.9;font-family:'JetBrains Mono'}
+/* doc → presentación */
+.flow{display:grid;grid-template-columns:330px 90px 1fr;align-items:center;gap:10px}
+.thumbs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.th16{aspect-ratio:16/9;border-radius:10px;background:#0B1226;border:1px solid rgba(255,255,255,.14);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.th16 b{font-family:'Space Grotesk';font-size:18px;color:var(--text)}
+.th16 .ln{height:7px;border-radius:4px;background:rgba(255,255,255,.12)}
+.th16 .bs{display:flex;align-items:flex-end;gap:8px;height:60px;margin-top:auto}
+.th16 .bs i{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(0deg,#7C3AED,#A78BFA)}
+.th16 .big{font-family:'Space Grotesk';font-size:40px;font-weight:700;color:var(--cv);line-height:1}
+/* Canva Code */
+.phone{width:400px;margin:0 auto;border-radius:44px;border:10px solid #1F2937;background:#F8FAFC;color:#0F172A;padding:26px 22px;box-shadow:0 40px 100px -30px rgba(0,0,0,.9)}
+.phone h4{font-family:'Space Grotesk';font-size:26px;color:#1E3A8A;margin-bottom:14px;line-height:1.1}
+.phone .os{display:flex;gap:8px;margin-bottom:14px}
+.phone .os span{font-size:15px;padding:7px 10px;border-radius:9px;border:1.5px solid #1D4ED8;color:#1D4ED8;font-weight:600}
+.phone .os span.on{background:#1D4ED8;color:#fff}
+.phone .cd{border-radius:14px;background:#fff;border:1px solid #E2E8F0;padding:14px 16px;font-size:16px;line-height:1.45}
+.phone .cd b{color:#1E3A8A}
+.phone .btn{margin-top:12px;text-align:center;background:#1D4ED8;color:#fff;border-radius:12px;padding:12px;font-weight:600;font-size:16px}
+/* mapa de uso */
+.mapa2{display:grid;grid-template-columns:1fr 1fr;gap:16px 30px}
+.uso2{display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;padding:20px 26px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.uso2 .uq{font-size:25px;color:var(--text)}
+.uso2 .ua{font-family:'JetBrains Mono';font-size:18px;padding:8px 14px;border-radius:999px;white-space:nowrap}
+.uso2 .ua.cl{color:var(--cl);background:rgba(240,160,122,.1);border:1px solid rgba(240,160,122,.35)}
+.uso2 .ua.cv{color:var(--cv);background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.35)}
+/* reglas */
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
+.regla{padding:34px 38px}
+.regla .rico{font-size:50px;margin-bottom:12px}
+.regla h3{font-size:38px;margin-bottom:10px}
+.regla p{font-size:26px}
+/* actividad */
+.act{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center;flex:1}
+.url{font-family:'JetBrains Mono';font-size:38px;white-space:nowrap;color:var(--teal);padding:26px 34px;border-radius:18px;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.35);margin:26px 0;letter-spacing:-.01em}
+.act ul{list-style:none;display:flex;flex-direction:column;gap:16px}
+.act li{font-size:28px;color:var(--muted);display:flex;gap:16px}
+.act li b{color:var(--text)}
+.act li::before{content:"→";color:var(--teal)}
+.mis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mis div{display:flex;gap:12px;align-items:center;font-size:21px;padding:12px 16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.mis b{font-family:'JetBrains Mono';font-size:17px;padding:3px 8px;border-radius:7px}
+.mis .c b{color:var(--cl);background:rgba(240,160,122,.1)}
+.mis .v b{color:var(--cv);background:rgba(167,139,250,.1)}
+
+.quote .w.k{display:inline-block;width:auto;height:auto;font:inherit;letter-spacing:inherit;text-transform:none;margin:0;background:none;border-radius:0;color:var(--teal)}
+.regla{display:block}
+
+/* ===== v2: Claude gratis y comparación de planillas ===== */
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.qc{padding:28px 30px;display:flex;flex-direction:column;gap:16px}
+.qc .tx{font-family:'Space Grotesk';font-size:28px;line-height:1.3;color:var(--text)}
+.qc .tx::before{content:"“";color:var(--cl);font-size:50px;line-height:0;vertical-align:-18px;margin-right:4px}
+.qc .qtg{margin-top:auto;font-family:'JetBrains Mono';font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+.patron{display:grid;grid-template-columns:1fr 160px 1fr 120px 1.1fr;align-items:center;gap:14px}
+.xl{border-radius:18px;border:1px solid rgba(34,197,94,.35);background:rgba(34,197,94,.06);padding:26px}
+.xl .nm{font-family:'JetBrains Mono';font-size:19px;color:#86EFAC;margin-bottom:14px}
+.xl .rw{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;font-family:'JetBrains Mono';font-size:17px;color:var(--muted);padding:7px 0;border-bottom:1px solid var(--line)}
+.xl .rw.h{color:var(--text)}
+.key{text-align:center;font-family:'JetBrains Mono';font-size:18px;color:var(--amber);line-height:1.4}
+.key b{display:block;font-size:44px}
+.dif{display:flex;flex-direction:column;gap:12px}
+.dif div{padding:14px 18px;border-radius:12px;font-size:22px;border:1px solid var(--line);background:var(--panel2)}
+.dif .n{color:var(--teal)}.dif .b{color:var(--rose)}.dif .c{color:var(--amber)}
+.plan2{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.plan2 ul{list-style:none;display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.plan2 li{font-size:25px;color:var(--muted);display:flex;gap:14px;line-height:1.35}
+.plan2 li b{color:var(--text);font-weight:600}
+.plan2 .si li::before{content:"✓";color:var(--teal);font-weight:700}
+.plan2 .cuid li::before{content:"!";color:var(--amber);font-weight:700;font-family:'JetBrains Mono'}
+.cfg{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.cfg .card{padding:34px 34px}
+.cfg .rt{font-family:'JetBrains Mono';font-size:19px;color:var(--cl);margin:14px 0 10px;line-height:1.4}
+.cfg h3{font-size:36px}
+.cfg p{font-size:24px}
+.tog{display:inline-block;width:62px;height:34px;border-radius:999px;background:var(--teal);position:relative;vertical-align:middle;margin-left:10px}
+.tog::after{content:"";position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#04121A}
+.tog.off{background:rgba(255,255,255,.15)}.tog.off::after{right:auto;left:4px;background:#93A0C0}
+.formula5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.f5{padding:24px 22px;border-radius:18px;background:var(--panel2);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.f5 .nn{font-family:'Space Grotesk';font-size:48px;font-weight:700;color:var(--cl);line-height:1}
+.f5 h3{font-size:28px}
+.f5 p{font-size:20px;line-height:1.4}
+.f5 .ej{margin-top:auto;font-size:18px;color:#F3E3DA;background:rgba(240,160,122,.08);border:1px solid rgba(240,160,122,.22);border-radius:12px;padding:12px 14px;line-height:1.4}
+.caso{display:grid;grid-template-columns:760px 1fr;gap:56px;flex:1;min-height:0;align-items:center}
+.caso h2{font-size:62px;margin-bottom:18px}
+.hoy{font-size:24px;color:var(--muted);padding:16px 20px;border-left:3px solid var(--cl);background:rgba(240,160,122,.05);border-radius:0 12px 12px 0;margin-bottom:22px;font-style:italic}
+.hoy b{font-style:normal;font-family:'JetBrains Mono';font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--cl);display:block;margin-bottom:4px}
+.files{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.files span{font-family:'JetBrains Mono';font-size:17px;padding:8px 12px;border-radius:10px;border:1px solid rgba(34,197,94,.35);background:rgba(34,197,94,.07);color:#86EFAC}
+.prm{font-size:21px;line-height:1.45;color:var(--text);padding:20px 24px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.prm b{font-family:'JetBrains Mono';font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.kp{padding:18px 20px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.kp b{display:block;font-family:'Space Grotesk';font-size:46px;line-height:1;color:var(--text)}
+.kp span{font-size:18px;color:var(--muted)}
+.kp.w b{color:var(--amber)}.kp.r b{color:var(--rose)}.kp.g b{color:var(--teal)}
+.tbl{width:100%;border-collapse:collapse;font-size:20px;border-radius:14px;overflow:hidden}
+.tbl th{text-align:left;font-family:'JetBrains Mono';font-weight:500;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 14px;background:rgba(255,255,255,.05)}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--text)}
+.tbl td.n{text-align:right;font-family:'JetBrains Mono';font-size:18px}
+.tbl tr.al td:first-child{border-left:3px solid var(--teal)}
+.tbl tr.ba td:first-child{border-left:3px solid var(--rose)}
+.tbl tr.di td:first-child{border-left:3px solid var(--amber)}
+.nota{font-family:'JetBrains Mono';font-size:15px;color:var(--dim);margin-top:12px}
+.trap{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.trap .card{padding:28px 30px}
+.trap h3{font-size:30px;margin-bottom:10px}
+.trap p{font-size:22px}
+.trap code{font-family:'JetBrains Mono';font-size:19px;color:var(--amber);background:rgba(245,158,11,.08);padding:2px 8px;border-radius:6px}
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}
+.tip{display:flex;gap:20px;align-items:flex-start;padding:24px 28px}
+.tip .nn{font-family:'Space Grotesk';font-size:44px;font-weight:700;color:var(--teal);line-height:1;min-width:46px}
+.tip h3{font-size:30px;margin-bottom:6px}
+.tip p{font-size:22px}
+/* ajustes de tamaño para proyectar */
+.f5{min-height:560px;padding:30px 26px;gap:14px}
+.f5 .nn{font-size:64px}.f5 h3{font-size:34px}.f5 p{font-size:25px}.f5 .ej{font-size:22px}
+.trap .card{padding:36px 36px;min-height:250px}
+.trap h3{font-size:38px;margin-bottom:12px}.trap p{font-size:27px}.trap code{font-size:24px}
+#minis .mini{padding:14px}#minis .mini b{font-size:22px}#minis .mini span{font-size:15px}
+.plan2 li{font-size:28px}.plan2 h3{font-size:40px}
+.cfg .card{min-height:420px}.cfg .rt{font-size:21px}.cfg p{font-size:26px}
+</style></head>
+<body>
+<canvas id="bg"></canvas>
+<div class="glow g1"></div><div class="glow g2"></div>
+<div class="grain"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7C89AB"/></marker>
+    <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0E9F8E"/><stop offset=".6" stop-color="#2DD4BF"/><stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<main id="stage">
+<section class="slide" style="justify-content:center" data-notes="Hoy todo es con Claude en su versión gratuita y con planillas parecidas a las que usan. Los casos salen de lo que contaron en el relevamiento y en los mapas AS-IS. Los Excel de práctica tienen datos inventados.">
+  <div class="eyebrow" data-a style="--d:100">Experto en IA Nivel I · Comisión FEMER · Clase 6</div>
+  <h1 data-a style="--d:250;font-size:138px"><span class="t-cl">Claude gratis</span> para<br><span class="grad">comparar planillas</span></h1>
+  <p class="sub" data-a style="--d:500;font-size:36px">Convenios, códigos, internaciones, liquidaciones y bancos: los Excel que nos contaron en sus trabajos.</p>
+  <div class="cover-meta" data-a style="--d:700">
+    <div><div class="n">5</div><div class="l">casos de sus procesos</div></div>
+    <div><div class="n">11</div><div class="l">Excel de práctica</div></div>
+    <div><div class="n">$0</div><div class="l">plan gratuito</div></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Frases de sus propios trabajos prácticos, sin nombres. El denominador común: dos planillas que hay que cruzar a mano, código por código o fila por fila.">
+  <div class="head" style="margin-bottom:40px"><div class="eyebrow" data-a>Lo que nos contaron</div><h2 data-a style="--d:120">En sus TP, el Excel <span class="hl">aparece en todos lados</span></h2></div>
+  <div class="quotes">
+    <div class="card qc" data-a style="--d:220"><div class="tx">Abro el Excel de cada convenio, calculo el porcentaje y edito cada código con el valor correcto.</div><div class="qtg">Convenios</div></div>
+    <div class="card qc" data-a style="--d:320"><div class="tx">La información de internaciones se filtra casi de forma artesanal por lo heterogénea que es.</div><div class="qtg">Internaciones OSER</div></div>
+    <div class="card qc" data-a style="--d:420"><div class="tx">Llegan los archivos de las distintas obras sociales en distintos formatos y los llevo a un formato común.</div><div class="qtg">Formatos</div></div>
+    <div class="card qc" data-a style="--d:520"><div class="tx">Exporto el Excel de FEMER y devuelvo un formato amable: socio, débito, monto, práctica y motivo.</div><div class="qtg">Liquidaciones</div></div>
+    <div class="card qc" data-a style="--d:620"><div class="tx">Registro los códigos FEMER y los de la obra social para una correcta homologación.</div><div class="qtg">Códigos</div></div>
+    <div class="card qc" data-a style="--d:720"><div class="tx">Comparo los extractos del banco con la planilla propia donde registro los movimientos.</div><div class="qtg">Conciliación</div></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Todos los casos tienen la misma forma: dos archivos, un dato que los une (la clave) y lo que queremos encontrar: lo nuevo, lo que falta y lo que cambió. Si le decimos a Claude cuál es la clave, el resto lo hace él.">
+  <div class="head" style="margin-bottom:56px"><div class="eyebrow" data-a>El patrón</div><h2 data-a style="--d:120">Siempre es lo mismo: <span class="hl">dos archivos y una clave</span></h2></div>
+  <div class="patron" data-a="fade" style="--d:300">
+    <div class="xl"><div class="nm">convenio-anterior.xlsx</div><div class="rw h"><span>Código</span><span>Práctica</span><span>Valor</span></div><div class="rw"><span>42.01.01</span><span>Consulta</span><span>18.500</span></div><div class="rw"><span>34.02.01</span><span>Resonancia</span><span>168.000</span></div><div class="rw"><span>30.01.01</span><span>Audiometría</span><span>17.500</span></div></div>
+    <div class="key"><b>⟷</b>clave<br>código</div>
+    <div class="xl"><div class="nm">convenio-nuevo.xlsx</div><div class="rw h"><span>COD</span><span>DESCRIPCION</span><span>IMPORTE</span></div><div class="rw"><span>420101</span><span>CONSULTA</span><span>20.720</span></div><div class="rw"><span>340201</span><span>RESONANCIA</span><span>168.000</span></div><div class="rw"><span>170105</span><span>HOLTER</span><span>58.900</span></div></div>
+    <div class="arrow" style="color:var(--teal)">→</div>
+    <div class="dif"><div><span class="n">● Nuevos</span> · lo que aparece</div><div><span class="b">● Bajas</span> · lo que desaparece</div><div><span class="c">● Cambios</span> · lo que no sigue la regla</div></div>
+  </div>
+  <p class="sub" data-a style="--d:600;font-size:26px">La clave puede ser el código, el NUC, la matrícula, el número de orden o la fecha y el importe.</p>
+</section>
+
+<section class="slide" data-notes="Lo que incluye la cuenta gratuita, verificado en diciembre de 2026 en la ayuda oficial de Claude. Los límites no son un número fijo de mensajes: depende del largo de los chats y del tamaño de los archivos. Se renueva cada algunas horas y además hay un tope semanal.">
+  <div class="head" style="margin-bottom:44px"><div class="eyebrow ey-cl" data-a>Claude gratuito · claude.ai</div><h2 data-a style="--d:120">Qué podés hacer <span class="t-cl">sin pagar</span></h2></div>
+  <div class="plan2">
+    <div class="card si" data-a style="--d:250"><h3 class="hl">Incluye</h3><ul>
+      <li><span><b>Subir varias planillas</b> al mismo chat: Excel, CSV y PDF</span></li>
+      <li><span><b>Analizar con código:</b> hace las cuentas de verdad, no las adivina</span></li>
+      <li><span><b>Devolver un Excel</b> o un Word listo para descargar</span></li>
+      <li><span><b>Proyectos</b> para guardar instrucciones que se repiten</span></li>
+      <li><span><b>Artefactos</b> y búsqueda web</span></li>
+    </ul></div>
+    <div class="card cuid" data-a style="--d:400"><h3 class="amb">Tené en cuenta</h3><ul>
+      <li><span><b>Límite de uso:</b> se renueva cada algunas horas y hay un tope semanal</span></li>
+      <li><span>Planillas grandes y chats largos <b>gastan más</b></span></li>
+      <li><span>No se conecta a tu sistema: <b>exportás y subís</b></span></li>
+      <li><span>Puede equivocarse: <b>siempre se controla</b></span></li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Hacerlo una sola vez antes de empezar. Sin la primera opción, Claude lee las planillas pero no puede hacer cuentas con código ni devolver un Excel. La segunda evita que sus conversaciones se usen para entrenar el modelo. La tercera no se negocia.">
+  <div class="head" style="margin-bottom:44px"><div class="eyebrow ey-cl" data-a>Antes de empezar · una sola vez</div><h2 data-a style="--d:120">Tres ajustes <span class="t-cl">en tu cuenta</span></h2></div>
+  <div class="cfg">
+    <div class="card" data-a style="--d:250"><div class="pn" style="color:var(--cl)">1</div><h3>Activar código y archivos</h3><div class="rt">Configuración → Capacidades<br>«Ejecución de código y creación de archivos» <span class="tog"></span></div><p>Sin esto no hace cuentas con código ni te devuelve un Excel.</p></div>
+    <div class="card" data-a style="--d:400"><div class="pn" style="color:var(--cl)">2</div><h3>Cuidar tus datos</h3><div class="rt">Configuración → Privacidad<br>«Ayudar a mejorar Claude» <span class="tog off"></span></div><p>Así tus conversaciones no se usan para entrenar el modelo.</p></div>
+    <div class="card" data-a style="--d:550"><div class="pn" style="color:var(--cl)">3</div><h3>Limpiar la planilla</h3><div class="rt">Antes de subir<br>Borrá las columnas que no hacen falta</div><p>Nunca datos de pacientes. Nombres de médicos: mejor la matrícula o un código.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="La fórmula sirve para cualquier comparación. Lo más importante es la clave (bloque 2) y las reglas (bloque 5): que no invente, que muestre las cuentas y que marque lo que no pudo cruzar.">
+  <div class="head" style="margin-bottom:40px"><div class="eyebrow ey-cl" data-a>Cómo pedirlo</div><h2 data-a style="--d:120">La fórmula del pedido <span class="t-cl">en cinco partes</span></h2></div>
+  <div class="formula5">
+    <div class="f5" data-a style="--d:220"><div class="nn">1</div><h3>Contexto</h3><p>Quién sos y para qué es.</p><div class="ej">Trabajo en facturación de un círculo médico.</div></div>
+    <div class="f5" data-a style="--d:320"><div class="nn">2</div><h3>Archivos y clave</h3><p>Qué es cada archivo y qué dato los une.</p><div class="ej">A es el convenio anterior y B el nuevo. Cruzalos por código.</div></div>
+    <div class="f5" data-a style="--d:420"><div class="nn">3</div><h3>Qué comparar</h3><p>Qué diferencias buscás.</p><div class="ej">Aumento por código, nuevos, bajas y los que no siguen el % general.</div></div>
+    <div class="f5" data-a style="--d:520"><div class="nn">4</div><h3>Cómo lo querés</h3><p>Formato de la salida.</p><div class="ej">Un Excel con una hoja por tipo de diferencia.</div></div>
+    <div class="f5" data-a style="--d:620"><div class="nn">5</div><h3>Reglas</h3><p>Lo que no puede hacer.</p><div class="ej">No inventes datos. Mostrá las cuentas. Listá lo que no pudiste cruzar.</div></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Caso 1. El archivo nuevo viene distinto: títulos arriba, otros nombres de columna, códigos sin puntos y descripciones en mayúscula. Claude lo normaliza solo si se lo pedimos. Resultado esperado del archivo de práctica: aumento general 12 por ciento; distintos: consulta de guardia 15, resonancia 0, cirugía de alta complejidad 18; baja: audiometría; nuevos: biopsia de cuello uterino y Holter.">
+  <div class="caso">
+    <div>
+      <div class="eyebrow ey-cl" data-a>Caso 1 · Convenios</div>
+      <h2 data-a style="--d:120">Convenio anterior <span class="t-cl">vs. convenio nuevo</span></h2>
+      <div class="hoy" data-a style="--d:200"><b>Hoy</b>Calculo el porcentaje y edito código por código.</div>
+      <div class="files" data-a style="--d:260"><span>1-convenio-anterior.xlsx</span><span>1-convenio-nuevo.xlsx</span></div>
+      <div class="prm" data-a style="--d:320"><b>Pedido</b>Cruzá los dos convenios por código (en el nuevo vienen sin puntos). Calculá el % de aumento de cada práctica, decime el aumento general y armá un Excel con: los que no siguen ese %, los nuevos y los que se dieron de baja. No inventes datos.</div>
+    </div>
+    <div data-a="fade" style="--d:420">
+      <div class="kpis"><div class="kp g"><b>12 %</b><span>aumento general</span></div><div class="kp w"><b>3</b><span>con otro %</span></div><div class="kp r"><b>1 · 2</b><span>baja · nuevos</span></div></div>
+      <table class="tbl"><tr><th>Código</th><th>Práctica</th><th>Qué pasa</th></tr>
+        <tr class="di"><td>42.01.02</td><td>Consulta de guardia</td><td>sube 15 %</td></tr>
+        <tr class="di"><td>34.02.01</td><td>Resonancia magnética</td><td>sin aumento</td></tr>
+        <tr class="di"><td>11.03.01</td><td>Cirugía de alta complejidad</td><td>sube 18 %</td></tr>
+        <tr class="ba"><td>30.01.01</td><td>Audiometría</td><td>baja</td></tr>
+        <tr class="al"><td>22.01.03</td><td>Biopsia de cuello uterino</td><td>nuevo</td></tr>
+        <tr class="al"><td>17.01.05</td><td>Holter de 24 horas</td><td>nuevo</td></tr></table>
+      <div class="nota">Resultado esperado con los Excel de práctica</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Caso 2. Acá no hay un código en común: hay que cruzar por la descripción, que está escrita distinto. Claude propone la equivalencia y dice qué tan seguro está; las dudosas se revisan a mano. Resultado esperado: Ergometría y Audiometría no tienen equivalente en OS Norte; el mapeo de lunares de OS Norte no está en el nomenclador FEMER; resonancia, tomografía y colonoscopía requieren autorización.">
+  <div class="caso">
+    <div>
+      <div class="eyebrow ey-cl" data-a>Caso 2 · Homologación de códigos</div>
+      <h2 data-a style="--d:120">Códigos FEMER <span class="t-cl">vs. códigos de la obra social</span></h2>
+      <div class="hoy" data-a style="--d:200"><b>Hoy</b>Registro los códigos FEMER y los de la obra social, uno por uno.</div>
+      <div class="files" data-a style="--d:260"><span>2-codigos-FEMER.xlsx</span><span>2-codigos-OS-Norte.xlsx</span></div>
+      <div class="prm" data-a style="--d:320"><b>Pedido</b>No hay un código en común: emparejá cada práctica FEMER con la de OS Norte por la descripción. Agregá una columna «seguridad» (alta, media, baja), marcá cuáles piden autorización y listá las que no tienen equivalente en ninguno de los dos lados.</div>
+    </div>
+    <div data-a="fade" style="--d:420">
+      <table class="tbl"><tr><th>FEMER</th><th>OS Norte</th><th>Seguridad</th></tr>
+        <tr class="al"><td>Consulta en consultorio</td><td>CONSULTA MEDICA CONSULTORIO</td><td>alta</td></tr>
+        <tr class="al"><td>Ecografía abdominal</td><td>ECO ABDOMEN COMPLETO</td><td>alta</td></tr>
+        <tr class="di"><td>Resonancia magnética</td><td>RMN (cualquier región) · autoriz.</td><td>media</td></tr>
+        <tr class="di"><td>Colonoscopía</td><td>VIDEOCOLONOSCOPIA · autoriz.</td><td>media</td></tr>
+        <tr class="ba"><td>Ergometría · Audiometría</td><td>— sin equivalente</td><td>revisar</td></tr>
+        <tr class="ba"><td>— no está en FEMER</td><td>MAPEO DE LUNARES</td><td>revisar</td></tr></table>
+      <div class="nota">Las de seguridad media o baja se revisan a mano</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Caso 3, el que más tiempo lleva según los TP. Tres archivos: el de OSER, lo que ya facturaron los círculos (para no facturar dos veces) y el padrón para saber a qué círculo va cada matrícula. Ojo: tres matrículas vienen escritas MP- en lugar de MP espacio. Resultado esperado: 48 filas, 5 ya facturadas, 43 a distribuir por 16.982.000 pesos entre 10 círculos.">
+  <div class="caso">
+    <div>
+      <div class="eyebrow ey-cl" data-a>Caso 3 · Internaciones OSER</div>
+      <h2 data-a style="--d:120">Separar por círculo <span class="t-cl">sin facturar dos veces</span></h2>
+      <div class="hoy" data-a style="--d:200"><b>Hoy</b>Se filtra casi de forma artesanal y se manda a cada entidad.</div>
+      <div class="files" data-a style="--d:260"><span>3-internaciones-OSER.xlsx</span><span>3-ya-facturado.xlsx</span><span>3-padron.xlsx</span></div>
+      <div class="prm" data-a style="--d:320"><b>Pedido</b>Sacá de internaciones los NUC que ya facturaron los círculos. Con el padrón, asigná cada matrícula a su círculo (ojo: algunas vienen «MP-»). Devolveme un Excel con una hoja por círculo y un resumen con cantidad e importe.</div>
+    </div>
+    <div data-a="fade" style="--d:420">
+      <div class="kpis"><div class="kp"><b>48</b><span>filas de OSER</span></div><div class="kp r"><b>5</b><span>ya facturadas</span></div><div class="kp g"><b>43</b><span>a distribuir</span></div></div>
+      <div class="bars dbx">
+        <div class="bar"><div class="lb">Círculo Médico E<span>5 internaciones</span></div><div class="track"><div class="fill t" style="--w:100%;--d:400"></div></div><div class="v">$2,77 M</div></div>
+        <div class="bar"><div class="lb">Círculo Médico H<span>4 internaciones</span></div><div class="track"><div class="fill" style="--w:98%;--d:500"></div></div><div class="v">$2,72 M</div></div>
+        <div class="bar"><div class="lb">Círculo Médico A<span>5 internaciones</span></div><div class="track"><div class="fill" style="--w:76%;--d:600"></div></div><div class="v">$2,10 M</div></div>
+        <div class="bar"><div class="lb">… y 7 círculos más<span>29 internaciones</span></div><div class="track"><div class="fill" style="--w:60%;--d:700;opacity:.5"></div></div><div class="v">$10,0 M</div></div>
+      </div>
+      <div class="nota">Total a distribuir: $16.982.000 · datos de práctica</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Caso 4. La liquidación viene con otro formato y con renglones de título. Hay dos tipos de problema: órdenes que ni figuran (no las pagaron) y órdenes pagadas de menos. Resultado esperado: 40 órdenes presentadas, 37 en la liquidación, 3 que no figuran (OR-88111, OR-88123, OR-88134) y 8 débitos por 210.820 pesos.">
+  <div class="caso">
+    <div>
+      <div class="eyebrow ey-cl" data-a>Caso 4 · Liquidaciones</div>
+      <h2 data-a style="--d:120">Liquidación de FEMER <span class="t-cl">vs. mi control</span></h2>
+      <div class="hoy" data-a style="--d:200"><b>Hoy</b>Controlo el detalle con mi Excel y devuelvo un formato amable.</div>
+      <div class="files" data-a style="--d:260"><span>4-control-propio.xlsx</span><span>4-liquidacion-FEMER.xlsx</span></div>
+      <div class="prm" data-a style="--d:320"><b>Pedido</b>Cruzá por número de orden. Decime qué órdenes de mi control no figuran en la liquidación y cuáles se pagaron de menos. Armá una tabla amable para el socio: matrícula, orden, práctica, presentado, pagado, débito y motivo.</div>
+    </div>
+    <div data-a="fade" style="--d:420">
+      <div class="kpis"><div class="kp"><b>40</b><span>órdenes presentadas</span></div><div class="kp w"><b>3</b><span>no figuran</span></div><div class="kp r"><b>8</b><span>con débito</span></div></div>
+      <table class="tbl"><tr><th>Motivo</th><th style="text-align:right">Debitado</th></tr>
+        <tr class="ba"><td>Código mal cargado</td><td class="n">$158.500</td></tr>
+        <tr class="ba"><td>Falta firma o sello</td><td class="n">$41.000</td></tr>
+        <tr class="di"><td>Débito parcial: fuera de convenio</td><td class="n">$11.320</td></tr>
+        <tr><td><b>Total debitado</b></td><td class="n"><b>$210.820</b></td></tr></table>
+      <div class="nota">Más las 3 órdenes que no figuran: reclamar aparte</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Caso 5. El extracto tiene crédito y débito en columnas separadas y la planilla un solo importe con signo; Claude lo resuelve si se lo decimos. Resultado esperado: dos pagos a proveedores del 24 y 26 de noviembre están en la planilla pero el banco todavía no los debitó; en el extracto aparecen la comisión de mantenimiento y el impuesto a los débitos y créditos, que faltan en la planilla.">
+  <div class="caso">
+    <div>
+      <div class="eyebrow ey-cl" data-a>Caso 5 · Conciliación bancaria</div>
+      <h2 data-a style="--d:120">Extracto del banco <span class="t-cl">vs. planilla propia</span></h2>
+      <div class="hoy" data-a style="--d:200"><b>Hoy</b>Desgloso entradas y salidas, sumo, resto y controlo que dé bien.</div>
+      <div class="files" data-a style="--d:260"><span>5-extracto-banco.xlsx</span><span>5-planilla-movimientos.xlsx</span></div>
+      <div class="prm" data-a style="--d:320"><b>Pedido</b>Conciliá el extracto con mi planilla. En el extracto, crédito y débito están en columnas separadas; en la planilla es un importe con signo. Cruzá por fecha e importe y listá lo que está solo en uno de los dos.</div>
+    </div>
+    <div data-a="fade" style="--d:420">
+      <table class="tbl"><tr><th>Dónde</th><th>Movimiento</th><th style="text-align:right">Importe</th></tr>
+        <tr class="di"><td>Solo planilla</td><td>24/11 Pago proveedor</td><td class="n">−140.000</td></tr>
+        <tr class="di"><td>Solo planilla</td><td>26/11 Pago proveedor</td><td class="n">−126.000</td></tr>
+        <tr class="ba"><td>Solo extracto</td><td>30/11 Comisión mant. cuenta</td><td class="n">−12.500</td></tr>
+        <tr class="ba"><td>Solo extracto</td><td>28/11 Impuesto Ley 25.413</td><td class="n">−8.340</td></tr></table>
+      <div class="nota">Pagos que el banco todavía no debitó + gastos para cargar</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Las trampas más comunes de las planillas que suben. Todas están a propósito en los Excel de práctica. Si se las anticipamos en el pedido, Claude las resuelve; si no, puede cruzar mal sin avisar.">
+  <div class="head" style="margin-bottom:40px"><div class="eyebrow" data-a>Que no te engañe</div><h2 data-a style="--d:120">Cinco trampas <span class="amb">de las planillas reales</span></h2></div>
+  <div class="trap">
+    <div class="card" data-a style="--d:220"><h3>Títulos arriba</h3><p>El encabezado no está en la fila 1. Decile en qué fila empiezan los datos.</p></div>
+    <div class="card" data-a style="--d:320"><h3>Códigos distintos</h3><p><code>42.01.02</code> y <code>420102</code> son el mismo código. Pedile que los iguale.</p></div>
+    <div class="card" data-a style="--d:420"><h3>Matrículas sucias</h3><p><code>MP 4113</code> y <code>MP-4113</code>: el mismo médico, otro formato.</p></div>
+    <div class="card" data-a style="--d:520"><h3>Columnas separadas</h3><p>Crédito y débito por un lado, importe con signo por el otro.</p></div>
+    <div class="card" data-a style="--d:620"><h3>Lo que no cruzó</h3><p>Pedí siempre la lista de filas que no pudo emparejar.</p></div>
+    <div class="card" data-a style="--d:720;border-color:rgba(45,212,191,.4)"><h3 class="hl">Y siempre</h3><p>Controlá tres filas a mano antes de usar el resultado.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Consejos para que alcance la cuenta gratuita durante la jornada. Si llega al límite, avisa cuándo se renueva; mientras tanto, se puede seguir con lo ya descargado.">
+  <div class="head" style="margin-bottom:40px"><div class="eyebrow ey-cl" data-a>Que te alcance el plan gratis</div><h2 data-a style="--d:120">Cuatro hábitos <span class="t-cl">para no quedarte sin uso</span></h2></div>
+  <div class="tips">
+    <div class="card tip" data-a style="--d:220"><div class="nn">1</div><div><h3>Un chat por tarea</h3><p>Los chats largos gastan más. Terminás una comparación, abrís otro chat.</p></div></div>
+    <div class="card tip" data-a style="--d:340"><div class="nn">2</div><div><h3>Subí solo lo necesario</h3><p>Borrá columnas y hojas que no se usan antes de subir.</p></div></div>
+    <div class="card tip" data-a style="--d:460"><div class="nn">3</div><div><h3>Todo en un pedido</h3><p>Con la fórmula de cinco partes, en vez de diez mensajes cortos.</p></div></div>
+    <div class="card tip" data-a style="--d:580"><div class="nn">4</div><div><h3>Guardá lo que funcionó</h3><p>Pegá el pedido que anduvo bien en un Proyecto y reusalo cada mes.</p></div></div>
+  </div>
+</section>
+
+<section class="slide cl" data-notes="Proyectos en el plan gratuito: se guardan las instrucciones y el pedido que funciona. El mes que viene solo se suben los dos archivos nuevos y se escribe 'el de siempre'.">
+  <div class="fx">
+    <div>
+      <div class="eyebrow ey-cl" data-a>Hacerlo una vez, usarlo siempre</div>
+      <h2 data-a style="--d:120">Un Proyecto <span class="t-cl">por comparación que se repite</span></h2>
+      <p class="lead" data-a style="--d:220">Guardás las instrucciones y el formato de salida. El mes que viene <b>solo subís los archivos nuevos</b>.</p>
+      <ol class="steps" data-a style="--d:320"><li>Proyectos → Crear proyecto: «Comparador de convenios»</li><li>Instrucciones: la fórmula de cinco partes</li><li>Cada mes: chat nuevo + los dos Excel</li></ol>
+    </div>
+    <div class="win" data-a="fade" style="--d:400">
+      <div class="wbar"><i></i><i></i><i></i><span>Proyecto · Comparador de convenios</span></div>
+      <div class="in">
+        <div class="side"><span>⚙ Instrucciones</span><span>📄 Formato de salida</span></div>
+        <div class="msg u">Te paso los convenios de OS Río de diciembre y enero. Lo de siempre.<br><span class="src" style="color:#86EFAC">📎 convenio-dic.xlsx · 📎 convenio-ene.xlsx</span></div>
+        <div class="msg a">Aumento general: 9 %. Hay 4 códigos con otro %, 2 nuevos y 1 baja. Te dejo el Excel con una hoja para cada caso.<br><span class="src">⬇ comparacion-OS-Rio.xlsx</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide cv" data-notes="Canva para comunicar el resultado: el aviso de nuevos valores con Canva AI y, con Creación masiva, un aviso para cada círculo con sus propios números. Es la parte final de la actividad.">
+  <div class="fx" style="grid-template-columns:760px 1fr">
+    <div>
+      <div class="eyebrow ey-cv" data-a>Y para comunicarlo · Canva</div>
+      <h2 data-a style="--d:120">Del Excel <span class="t-cv">al aviso para los círculos</span></h2>
+      <p class="lead" data-a style="--d:220">Con <b>Canva AI</b> armás el aviso de los nuevos valores; con <b>Creación masiva</b>, uno por círculo con sus propios números, desde el Excel que te devolvió Claude.</p>
+      <ol class="steps" data-a style="--d:320"><li>Canva AI: «aviso de nuevos valores de OS Litoral»</li><li>Aplicaciones → Creación masiva → subir el Excel</li><li>Conectar los textos con las columnas y generar</li></ol>
+    </div>
+    <div data-a="fade" style="--d:400">
+      <div class="minis" id="minis"></div>
+      <div class="nota" style="margin-top:16px">Un aviso por círculo, generado desde el resumen del caso 3</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-notes="Actividad: los cinco casos con sus Excel de práctica, en el orden de la presentación, un Proyecto con su propia comparación y dos de Canva para comunicar el resultado. En clase, al menos tres casos. Se entrega en la misma página, con la cuenta de Mundo IEC.">
+  <div class="act">
+    <div>
+      <div class="eyebrow" data-a>Actividad de hoy</div>
+      <h2 data-a style="--d:120">Ahora, <span class="grad">con sus planillas</span></h2>
+      <div class="url" data-a style="--d:250">iec-ia.com.ar/claude_canva_femer</div>
+      <ul data-a style="--d:380">
+        <li><span>Bajá los <b>11 Excel de práctica</b> (un solo .zip)</span></li>
+        <li><span>En clase, <b>al menos 3 de los 5 casos</b></span></li>
+        <li><span>Controlá con el <b>resultado esperado</b> de cada caso</span></li>
+        <li><span>Contá cómo lo harías con <b>tus planillas reales</b></span></li>
+      </ul>
+    </div>
+    <div class="mis" data-a="fade" style="--d:450">
+      <div class="c"><b>C1</b>Convenios</div><div class="c"><b>C2</b>Homologación</div>
+      <div class="c"><b>C3</b>Internaciones OSER</div><div class="c"><b>C4</b>Liquidaciones</div>
+      <div class="c"><b>C5</b>Conciliación</div><div class="c"><b>C6</b>Tu Proyecto</div>
+      <div class="v"><b>K1</b>Aviso con Canva AI</div><div class="v"><b>K2</b>Creación masiva</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" style="justify-content:center" data-notes="Cierre. Lo que antes era código por código, ahora es un pedido bien hecho y un control de tres filas.">
+  <div class="eyebrow" data-a>Para llevarse</div>
+  <p class="quote" data-words="Lo que hoy es *código *por *código mañana es *un *buen *pedido y *tres *filas *controladas a mano."></p>
+  <div class="foot" data-a style="--d:1600">Instituto IEC · Experto en IA Nivel I · Comisión FEMER</div>
+</section>
+</main>
+
+<div id="notes"><b>Notas del presentador</b><span id="notesTxt"></span></div>
+<div id="ui"><div id="dots"></div><span id="hint">← → navegar · F pantalla completa · R resultado · N notas</span><span id="count"></span></div>
+
+<script>{const D=[["A", 5, "2,10"], ["B", 5, "1,96"], ["C", 3, "1,86"], ["D", 3, "0,80"], ["E", 5, "2,77"], ["F", 4, "1,06"], ["G", 6, "0,84"], ["H", 4, "2,72"], ["I", 4, "1,63"], ["J", 4, "1,24"]];document.getElementById('minis').innerHTML=D.map(([l,n,m])=>`<div class="mini"><b>Círculo Médico ${l}</b><span>${n} internaciones · $${m} M</span></div>`).join('')}</script>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+document.querySelectorAll('[data-words]').forEach(q => {
+  q.innerHTML = q.dataset.words.split(' ').map((w,i) => {
+    const k = w.startsWith('*'); return `<span class="w${k?' k':''}" style="--i:${i}">${k?w.slice(1):w}</span>`;
+  }).join(' ');
+});
+
+/* ================= MOTOR ================= */
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+const stage = $('#stage');
+function fit(){
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transformOrigin = 'center';
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+const dots = $('#dots');
+slides.forEach((_,i) => { const b = el('button'); b.title = `Diapositiva ${i+1}`; b.onclick = e => { e.stopPropagation(); go(i); }; dots.appendChild(b); });
+
+function countUp(scope){
+  scope.querySelectorAll('[data-count]').forEach(n => {
+    const to = +n.dataset.count, delay = +(n.dataset.delay || 0), dur = +(n.dataset.dur || 1300);
+    n.textContent = '0';
+    setTimeout(() => {
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+        n.textContent = Math.round(to * e);
+        if (p < 1 && slides[cur] === scope) requestAnimationFrame(step); else n.textContent = to;
+      };
+      requestAnimationFrame(step);
+    }, delay);
+  });
+}
+
+const g1 = $('.glow.g1'), g2 = $('.glow.g2');
+function go(i){
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  slides[cur].classList.remove('active');
+  cur = i;
+  const s = slides[cur];
+  void s.offsetWidth;
+  s.classList.add('active');
+  countUp(s);
+  [...dots.children].forEach((d,k) => { d.classList.toggle('on', k === cur); d.classList.toggle('past', k < cur); });
+  $('#count').textContent = `${String(cur+1).padStart(2,'0')} / ${slides.length}`;
+  $('#notesTxt').textContent = s.dataset.notes || '—';
+  g1.style.transform = `translate(${(cur%3)*260}px, ${(cur%4)*120}px)`;
+  g2.style.transform = `translate(${-(cur%4)*200}px, ${-(cur%3)*140}px)`;
+  history.replaceState(null, '', '#' + (cur+1));
+}
+
+addEventListener('keydown', e => {
+  if (['ArrowRight','PageDown',' ','Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); }
+  else if (e.key.toLowerCase() === 'n') $('#notes').classList.toggle('on');
+});
+addEventListener('click', e => { if (e.target.closest('#ui')) return; go(e.clientX > innerWidth / 3 ? cur + 1 : cur - 1); });
+let tx = null;
+addEventListener('touchstart', e => tx = e.touches[0].clientX, {passive:true});
+addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); tx = null; });
+
+// arranque: la primera diapositiva aparece sin transición del contenedor
+(function(){
+  const first = Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1);
+  slides.forEach(s => s.style.transition = 'none');
+  go(first);
+  requestAnimationFrame(() => requestAnimationFrame(() => slides.forEach(s => s.style.transition = '')));
+})();
+
+/* ================= FONDO: red de nodos ================= */
+(function(){
+  const c = $('#bg'), x = c.getContext('2d');
+  let W, H, P;
+  const DPR = Math.min(2, devicePixelRatio || 1);
+  function init(){
+    W = c.width = innerWidth * DPR; H = c.height = innerHeight * DPR;
+    c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    const n = Math.round(innerWidth * innerHeight / 22000);
+    P = Array.from({length:n}, () => ({x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.25*DPR, vy:(Math.random()-.5)*.25*DPR, r:(Math.random()*1.6+.6)*DPR}));
+  }
+  init(); addEventListener('resize', init);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(){
+    x.clearRect(0,0,W,H);
+    const L = 150 * DPR;
+    for (let i=0;i<P.length;i++){
+      const a = P[i];
+      if (!reduce){ a.x += a.vx; a.y += a.vy; if (a.x<0||a.x>W) a.vx*=-1; if (a.y<0||a.y>H) a.vy*=-1; }
+      for (let j=i+1;j<P.length;j++){
+        const b = P[j], dx=a.x-b.x, dy=a.y-b.y, d=Math.hypot(dx,dy);
+        if (d < L){ x.strokeStyle = `rgba(45,212,191,${(1-d/L)*.16})`; x.lineWidth = DPR; x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke(); }
+      }
+      x.fillStyle = 'rgba(160,240,230,.5)'; x.beginPath(); x.arc(a.x,a.y,a.r,0,Math.PI*2); x.fill();
+    }
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+<script>{const m=s=>s&&s.classList.toggle('ver');addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey)m(document.querySelector('.slide.active .res'))});document.querySelectorAll('.res').forEach(c=>c.addEventListener('click',e=>{e.stopPropagation();m(c)}))}</script></body>
+</html>

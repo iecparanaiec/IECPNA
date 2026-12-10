@@ -28,7 +28,9 @@
     { "source": "/relevamiento_femer", "destination": "/relevamiento_femer.html" },
     { "source": "/hoja_asis_femer", "destination": "/hoja_asis_femer.html" },
     { "source": "/guia_ia_femer", "destination": "/guia_ia_femer.html" },
-    { "source": "/herramientas_ia_femer", "destination": "/herramientas_ia_femer.html" }
+    { "source": "/herramientas_ia_femer", "destination": "/herramientas_ia_femer.html" },
+    { "source": "/claude_canva_femer", "destination": "/claude_canva_femer.html" },
+    { "source": "/claude_canva_presentacion", "destination": "/claude_canva_presentacion.html" }
   ],
   "redirects": [
     { "source": "/mundo", "destination": "/campus", "permanent": false },
