@@ -50,11 +50,10 @@ h1{font-weight:800;font-size:clamp(35px,min(9vw,7.4vh),66px);line-height:1.04;le
 #end{margin-top:22px;display:none}
 #end p{font-size:16px;color:#d3e4ee;margin-bottom:18px}
 #end a,#end button{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 28px;border-radius:99px;border:0;font:700 17px Outfit,system-ui,sans-serif;text-decoration:none;cursor:pointer;margin:4px}
-#wa{background:var(--cyan);color:#03202b}#wa:hover{background:#67e3f5}
 #again{background:rgba(255,255,255,.1);color:#fff}#again:hover{background:rgba(255,255,255,.18)}
 #end :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #jugar{background:var(--gold);color:#2a1d00;min-width:190px}#jugar:hover{background:#ffeeb8}
-#wa,#again{min-height:46px;padding:0 20px;font-size:16px}
+#again{min-height:46px;padding:0 20px;font-size:16px}
 @media(max-width:699px){#jugar{display:flex;margin:4px auto 6px}}
 /* juego */
 [hidden]{display:none!important}
@@ -90,7 +89,7 @@ h1{font-weight:800;font-size:clamp(35px,min(9vw,7.4vh),66px);line-height:1.04;le
 <button id="son" type="button" aria-label="Música" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="m17 9.5 5 5m0-5-5 5"/></svg></button>
 <main><div class="in" id="in" aria-live="polite">
 <p id="hi" hidden></p><h1 id="h"></h1><p id="s"></p><p id="hint"></p>
-<div id="end"><button id="jugar" type="button">Jugar</button><a id="wa" target="_blank" rel="noopener">Responder el saludo</a><button id="again" type="button">Ver de nuevo</button></div>
+<div id="end"><button id="jugar" type="button">Jugar</button><button id="again" type="button">Ver de nuevo</button></div>
 </div></main>
 <div id="juego" role="dialog" aria-modal="true" aria-label="Juego de Navidad" hidden>
 <canvas id="jc"></canvas>
@@ -110,8 +109,6 @@ h1{font-weight:800;font-size:clamp(35px,min(9vw,7.4vh),66px);line-height:1.04;le
 <script>
 {
 /* ===== Lo que se edita ===== */
-const WHATSAPP='5493434295937';
-const RESPUESTA='¡Hola IECCON! Gracias por el saludo. ¡Felices fiestas para ustedes también!';
 const DURACION=7500; // milisegundos por escena
 const ESCENAS=[
  {h:'Cada detalle cuenta',s:'Así se construye algo grande: punto por punto.',tilt:0,z:.90,sky:[.02,.17,.27]},
@@ -132,7 +129,7 @@ const ULT=ESCENAS.length-1,N=innerWidth<700?16000:24000;
 let nombre='';try{nombre=(new URLSearchParams(location.search).get('n')||'').trim().slice(0,40)}catch(e){}
 if(nombre)$('hi').textContent='Hola, '+nombre;
 $('hint').textContent=tactil?'Tocá para seguir, arrastrá para girar':'Mové el mouse, arrastrá para girar, clic para seguir';
-$('wa').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(RESPUESTA);
+
 $('bars').innerHTML=ESCENAS.map(()=>'<i><b></b></i>').join('');
 const barras=[...document.querySelectorAll('.bars b')];
 
@@ -331,7 +328,6 @@ if(!MUSICA)b.hidden=true;else{
  b.onclick=()=>{quiere=a.paused&&quiere?true:!quiere;pinta();try{localStorage.setItem('ieccon-fiestas-musica',quiere?'si':'no')}catch(e){}quiere?tocar():a.pause()};
  document.addEventListener('visibilitychange',()=>document.hidden?a.pause():a.currentTime&&tocar());
  pinta();tocar();Saludo.musica=a}}
-document.getElementById('wa').addEventListener('click',()=>Datos.respondio());
 </script>
 </body>
 </html>
