@@ -12,6 +12,8 @@
     { "source": "/comercio", "destination": "/comercio.html" },
     { "source": "/novedades", "destination": "/novedades.html" },
     { "source": "/contacto", "destination": "/contacto.html" },
+    { "source": "/fiestas", "destination": "/fiestas/index.html" },
+    { "source": "/fiestas/metricas", "destination": "/fiestas/metricas.html" },
     { "source": "/experto_ia_nivel_1", "destination": "/experto_ia_nivel_1.html" },
     { "source": "/experto_ia_nivel_2", "destination": "/experto_ia_nivel_2.html" },
     { "source": "/programador_experto_ia", "destination": "/programador_experto_ia.html" },
