@@ -78,7 +78,7 @@ h1{font-weight:800;font-size:clamp(35px,min(9vw,7.4vh),66px);line-height:1.04;le
 .jpan .pri{background:var(--gold);color:#2a1d00}.jpan .pri:hover{background:#ffeeb8}.jpan .wsp{background:var(--cyan);color:#03202b}.jpan .wsp:hover{background:#67e3f5}
 .jpan :focus-visible{outline:3px solid #fff;outline-offset:3px}
 #jf{font-weight:800;font-size:92px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
-#jform{display:flex;gap:8px;margin:20px 0 4px}#jform input{flex:1;min-width:0;height:50px;border-radius:99px;border:2px solid rgba(255,255,255,.3);background:rgba(3,16,31,.7);color:#fff;padding:0 20px;font:500 17px Outfit,system-ui,sans-serif}#jform input::placeholder{color:#9db6c6}#jform button{margin:0}
+#jform{display:grid;gap:10px;max-width:380px;margin:18px auto 4px}#jform[hidden]{display:none}#jform #jpr{font-size:15px;line-height:1.35;margin:0}#jerr{color:#ffb3a7;font-size:16px;margin:8px 0 0}#jerr:empty{display:none}#jpre{color:var(--gold);font-weight:700}#jform input{width:100%;min-width:0;height:50px;border-radius:99px;border:2px solid rgba(255,255,255,.3);background:rgba(3,16,31,.7);color:#fff;padding:0 20px;font:500 17px Outfit,system-ui,sans-serif}#jform input::placeholder{color:#9db6c6}#jform button{margin:0}
 #jr{list-style:none;margin:10px 0 18px}#jr li{display:flex;justify-content:space-between;padding:9px 14px;font-size:17px;border-bottom:1px solid rgba(255,255,255,.12)}#jr .yo{color:var(--gold);font-weight:700}#jrt{font-size:15px}
 </style>
 </head>
@@ -94,11 +94,11 @@ h1{font-weight:800;font-size:clamp(35px,min(9vw,7.4vh),66px);line-height:1.04;le
 <div id="juego" role="dialog" aria-modal="true" aria-label="Juego de Navidad" hidden>
 <canvas id="jc"></canvas>
 <div id="jhud" hidden><span id="jp">0</span><span id="jx"></span><span id="jt"></span></div><div id="jn"></div><div id="jniv"><span id="jl"></span><i><b id="jb"></b></i></div><div id="jc2" aria-live="polite"></div>
-<div class="jpan" id="j0"><div><p id="jrv" hidden></p><h2>El trineo de Papá Noel</h2><p>Volá lo más lejos que puedas, juntá regalos y esquivá lo que se cruce. Son 6 niveles y tenés 3 vidas. <span id="jcomo"></span></p>
+<div class="jpan" id="j0"><div><p id="jrv" hidden></p><h2>El trineo de Papá Noel</h2><p>Volá lo más lejos que puedas, juntá regalos y esquivá lo que se cruce. Son 6 niveles y tenés 3 vidas. <span id="jcomo"></span></p><p id="jpre" class="premio">🎁 Los 3 mejores puntajes al 31 de diciembre se llevan un regalito. Dejá tu WhatsApp al guardar el tuyo.</p>
 <div class="clave"><div><canvas data-dibujo="regalo"></canvas>10</div><div><canvas data-dibujo="estrella"></canvas>30</div><div><canvas data-dibujo="copo"></canvas>Escudo</div><div><canvas data-dibujo="nube"></canvas>Esquivá</div><div><canvas data-dibujo="globo"></canvas>Esquivá</div></div>
 <button class="pri" id="je" type="button">Despegar</button><button type="button" data-cerrar>Volver al saludo</button></div></div>
 <div class="jpan" id="j1" hidden><div><p>Tu puntaje</p><div id="jf">0</div><p id="jq" role="status"></p>
-<form id="jform"><input id="jm" maxlength="20" autocomplete="nickname" placeholder="Tu nombre" aria-label="Tu nombre para el ranking"><button>Guardar</button></form>
+<form id="jform" novalidate><input id="jm" maxlength="20" autocomplete="nickname" placeholder="Tu nombre" aria-label="Tu nombre para el ranking"><input id="jw" class="premio" type="tel" inputmode="tel" maxlength="22" autocomplete="tel" placeholder="Tu WhatsApp, con característica" aria-label="Tu WhatsApp, con característica" aria-describedby="jpr"><button>Guardar puntaje</button><p id="jpr" class="premio">Con tu WhatsApp participás por el regalito. Lo usamos solo para avisarte si ganás y no aparece en el ranking.</p></form><p id="jerr" role="alert"></p>
 <p id="jrt" hidden>Mejores puntajes en este dispositivo</p><ol id="jr"></ol>
 <button class="pri" id="jre" type="button">Jugar otra vez</button><a class="wsp" id="jd" target="_blank" rel="noopener">Desafiar por WhatsApp</a><button type="button" data-cerrar>Volver al saludo</button></div></div>
 </div>

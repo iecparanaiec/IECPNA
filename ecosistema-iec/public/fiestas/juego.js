@@ -14,7 +14,7 @@ const NIVELES=[
 const CLAVE='ieccon-fiestas-trineo';
 const q=new URLSearchParams(location.search),rival=min(999999,max(0,parseInt(q.get('d'))||0)),deQuien=(q.get('de')||'').trim().slice(0,20);
 const cv=$('jc'),x=cv.getContext('2d'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let W,H,D,E,suelo,modo='demo',visible=false,ult=0,t=0,dist=0,vel=0,pts=0,extra=0,racha=0,vidas=3,juntados=0,previa=0,prox=0,inv=0,escudo=0,susto=0,ty=0,tecla=0,obs=[],pre=[],chis=[],pops=[],capas=[],ultTipo='',nivel=1,cielo=NIVELES[0].c.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+let W,H,D,E,suelo,modo='demo',visible=false,ult=0,t=0,dist=0,vel=0,pts=0,extra=0,racha=0,vidas=3,juntados=0,previa=0,prox=0,inv=0,escudo=0,susto=0,ty=0,tecla=0,obs=[],pre=[],chis=[],pops=[],capas=[],ultTipo='',t0=0,nivel=1,cielo=NIVELES[0].c.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
 const tren={x:0,y:[0,0,0]}; // y: reno de adelante, reno de atrás, trineo (cada uno sigue al anterior)
 const mult=()=>min(5,1+floor(racha/8)),mz=(a,b,k)=>a+(b-a)*k;
 
@@ -128,15 +128,16 @@ const paso=ahora=>{if(!visible)return;requestAnimationFrame(paso);const dt=min(.
 /* ===== Paneles, final y récords (se guardan en este dispositivo) ===== */
 const panel=i=>{$('j0').hidden=i!==0;$('j1').hidden=i!==1;$('jhud').hidden=i!==2;$('jn').textContent=''};
 const limpia=()=>{obs=[];pre=[];pops=[];escudo=inv=susto=tecla=0};
-const empezar=()=>{limpia();t=dist=pts=extra=racha=juntados=0;vidas=VIDAS;nivel=1;previa=3;prox=60;ty=H*.45;modo='juego';panel(2);hud();cartel();window.Datos.partida();if(document.activeElement)document.activeElement.blur()};
+const empezar=()=>{limpia();t=dist=pts=extra=racha=juntados=0;vidas=VIDAS;nivel=1;previa=3;prox=60;ty=H*.45;t0=Date.now();modo='juego';panel(2);hud();cartel();window.Datos.partida();if(document.activeElement)document.activeElement.blur()};
 const leer=()=>{try{const l=JSON.parse(localStorage.getItem(CLAVE));return Array.isArray(l)?l.filter(e=>e&&typeof e.n==='string'&&Number.isFinite(e.p)).slice(0,5):[]}catch(e){return[]}};
 const lista=yo=>{const l=leer();$('jr').replaceChildren(...l.map((e,i)=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=(i+1)+'. '+e.n;b.textContent=e.p;li.append(a,b);if(e.id===yo)li.className='yo';return li}));$('jrt').hidden=!l.length;$('jrt').textContent='Mejores puntajes en este dispositivo'};
 const tabla=r=>{if(modo!=='fin'||!r||!r.lista.length)return;$('jr').replaceChildren(...r.lista.map(e=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=e.puesto+'. '+e.nombre;b.textContent=e.puntos;li.append(a,b);if(e.yo)li.className='yo';return li}));$('jrt').hidden=false;const yo=r.lista.find(e=>e.yo);$('jrt').textContent=yo?'Tu mejor puesto: '+yo.puesto+'.º de '+r.total:'Ranking general'};
 const desafio=()=>{const u=new URL(location.pathname,location.href),n=$('jm').value.trim();u.searchParams.set('d',pts);if(n)u.searchParams.set('de',n);u.hash='juego';$('jd').href='https://wa.me/?text='+encodeURIComponent('🎅 Hice '+pts+' puntos volando el trineo de Papá Noel con IECCON. ¿Me superás? '+u.href)};
 const fin=()=>{modo='fin';limpia();const l=leer(),entra=pts>0,r='Llegaste al nivel '+nivel+' y juntaste '+juntados+(juntados===1?' regalo':' regalos')+' en '+floor(t)+' segundos.';
  $('jf').textContent=pts;$('jq').textContent=rival?(pts>rival?'¡Ganaste el desafío! Superaste los '+rival+(deQuien?' de '+deQuien:'')+'.':pts===rival?'¡Empate! Hicieron lo mismo.':'Te faltaron '+(rival-pts+1)+' para ganarle a '+(deQuien||'tu rival')+'.'):(l.length&&pts>l[0].p?'¡Nuevo récord! ':'')+r;
- $('jform').hidden=!entra;if(!$('jm').value)$('jm').value=window.Saludo.nombre.slice(0,20);lista();window.Datos.ranking().then(tabla).catch(()=>{});desafio();panel(1);$('jre').focus({preventScroll:true})};
-$('jform').addEventListener('submit',e=>{e.preventDefault();const id=Date.now(),l=leer();l.push({n:$('jm').value.trim().slice(0,20)||'Sin nombre',p:pts,id});l.sort((a,b)=>b.p-a.p);try{localStorage.setItem(CLAVE,JSON.stringify(l.slice(0,5)))}catch(_){}$('jform').hidden=true;lista(id);window.Datos.puntaje(l.find(e=>e.id===id)?.n||$('jm').value,pts,nivel,t).then(tabla).catch(()=>{})});
+ $('jform').hidden=!entra;$('jerr').textContent='';if(!$('jm').value)$('jm').value=window.Saludo.nombre.slice(0,20);lista();window.Datos.ranking().then(tabla).catch(()=>{});desafio();panel(1);$('jre').focus({preventScroll:true})};
+const CIERRE=Date.parse('2027-01-01T00:00:00-03:00');if(Date.now()>=CIERRE)document.querySelectorAll('.premio').forEach(e=>e.hidden=true);
+$('jform').addEventListener('submit',e=>{e.preventDefault();const tel=$('jw').value.replace(/\D/g,'');$('jerr').textContent='';if($('jw').value.trim()&&!$('jw').hidden&&(tel.length<10||tel.length>15)){$('jerr').textContent='Revisá el WhatsApp: escribilo con la característica, por ejemplo 343 4123456.';$('jw').focus();return}const id=Date.now(),l=leer().filter(e=>e.t!==t0);l.push({n:$('jm').value.trim().slice(0,20)||'Sin nombre',p:pts,id,t:t0});l.sort((a,b)=>b.p-a.p);try{localStorage.setItem(CLAVE,JSON.stringify(l.slice(0,5)))}catch(_){}$('jform').hidden=true;lista(id);window.Datos.puntaje(l.find(e=>e.id===id)?.n||$('jm').value,pts,nivel,t,tel).then(tabla).catch(()=>{if(window.Datos.activo&&modo==='fin'){$('jform').hidden=false;$('jerr').textContent='No se pudo guardar en el ranking general. Fijate la conexión y tocá Guardar de nuevo.'}})});
 $('jm').addEventListener('input',desafio);
 const abrir=()=>{$('juego').hidden=false;medir();window.Saludo.juego(true);limpia();modo='demo';ty=H*.8;tren.y=[ty,ty,ty];panel(0);$('jrv').hidden=!rival;$('jrv').textContent=(deQuien||'Alguien')+' te desafía: superá '+rival+' puntos';if(!visible){visible=true;ult=performance.now();requestAnimationFrame(paso)}$('je').focus({preventScroll:true})};
 const cerrar=()=>{visible=false;modo='demo';$('juego').hidden=true;window.Saludo.juego(false);$('jugar').focus({preventScroll:true})};
@@ -152,6 +153,6 @@ addEventListener('keyup',e=>{if(SUBE.includes(e.key)&&tecla<0||BAJA.includes(e.k
 addEventListener('resize',()=>{if(visible){const k=H;medir();ty*=H/k;tren.y=tren.y.map(v=>v*H/k)}});
 E=.6;for(const c of document.querySelectorAll('[data-dibujo]')){c.width=c.height=144;const k=c.getContext('2d');k.translate(72,76);({regalo:()=>regalo(k,38,0),estrella:()=>estrella(k,36),copo:()=>copo(k,38),nube:()=>{k.translate(0,-14);nube(k,42,1)},globo:()=>{k.translate(0,-12);globo(k,42)}})[c.dataset.dibujo]()}
 $('jcomo').textContent=matchMedia('(pointer:coarse)').matches?'Deslizá el dedo para subir y bajar.':'Mové el mouse para subir y bajar, o usá las flechas.';
-window.Juego={nivel:n=>{t=(n-1)*DURA_NIVEL-.01;nivel=n-1},ver:()=>({corre:modo==='juego',t,nivel,pts,vidas,escudo,vel,y:tren.y[0],x0:tren.x-62*E,x1:tren.x+200*E,E,min:lim(0),max:lim(1e5),obs:obs.map(o=>({tipo:o.tipo,v:vel*(o.tipo==='cohete'?1.75:1),z:zonas(o)}))})};
+window.Juego={...(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?{nivel:n=>{t=(n-1)*DURA_NIVEL-.01;nivel=n-1}}:{}),ver:()=>({corre:modo==='juego',t,nivel,pts,vidas,escudo,vel,y:tren.y[0],x0:tren.x-62*E,x1:tren.x+200*E,E,min:lim(0),max:lim(1e5),obs:obs.map(o=>({tipo:o.tipo,v:vel*(o.tipo==='cohete'?1.75:1),z:zonas(o)}))})};
 if(location.hash==='#juego')abrir();
 }

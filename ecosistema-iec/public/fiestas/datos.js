@@ -11,4 +11,4 @@ window.Datos=(()=>{const B=FIESTAS_BASE,prueba=new URLSearchParams(location.sear
  setInterval(()=>{const n=performance.now();if(!document.hidden)seg+=Math.min(2,(n-ult)/1000);ult=n},1000);setInterval(()=>{if(!document.hidden)manda()},15000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)manda(true)});addEventListener('pagehide',()=>manda(true));
  return{escena:i=>{escena=Math.max(escena,i+1)},partida:()=>{partidas++;manda()},respondio:()=>{respondio=true;manda(true)},
-  ranking:()=>llama('fiestas_ranking',{}),puntaje:(n,p,nivel,s)=>alta.then(()=>llama('fiestas_puntaje',{p_visita:visita,p_visitante:quien,p_nombre:n,p_puntos:p,p_nivel:nivel,p_segundos:Math.max(1,Math.round(s))}))}})();
+  ranking:()=>llama('fiestas_ranking',{}),activo,puntaje:(n,p,nivel,s,tel)=>alta.then(()=>llama('fiestas_puntaje',{p_visita:visita,p_visitante:quien,p_nombre:n,p_puntos:p,p_nivel:nivel,p_segundos:Math.max(1,Math.round(s)),p_telefono:tel||null}))}})();
