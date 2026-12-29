@@ -113,21 +113,6 @@
       "position": 8,
       "item": {
         "@type": "Course",
-        "name": "Secretariado Odontológico Inteligente",
-        "url": "https://www.iec-ia.com.ar/secretariado_odontologico.html",
-        "description": "Gestión integral de consultorios odontológicos: turnos, atención al paciente, documentación, comunicación y automatización administrativa con herramientas digitales e Inteligencia Artificial.",
-        "provider": {
-          "@type": "EducationalOrganization",
-          "name": "IEC · Instituto privado en Economía del Conocimiento",
-          "sameAs": "https://www.iec-ia.com.ar/"
-        }
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 9,
-      "item": {
-        "@type": "Course",
         "name": "Secretariado Médico Inteligente",
         "url": "https://www.iec-ia.com.ar/secretariado_medico.html",
         "description": "Capacitación para clínicas, centros médicos y consultorios con Inteligencia Artificial, herramientas digitales y automatización de procesos administrativos.",
