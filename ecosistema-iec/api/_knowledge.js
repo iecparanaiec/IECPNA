@@ -15,16 +15,18 @@ IEC es el Instituto privado en Economía del Conocimiento de Paraná, Entre Río
 Modalidad práctica, certificación IEC, cursada presencial en Paraná (algunas también virtuales). Página: /capacitaciones
 
 IMPORTANTE: las comisiones 2026 ya terminaron o están en curso. Está abierta la PREINSCRIPCIÓN para las capacitaciones 2027: las fechas y horarios de las nuevas comisiones todavía no están confirmados. Quien se preinscribe reserva su lugar y recibe el aviso primero cuando se confirmen. Cupos limitados: para reservar, escribir al WhatsApp de capacitaciones. No inventar fechas de 2027.
-1. Experto en IA · Nivel I. Uso práctico de IA en el trabajo, los estudios, la creación de contenido y la productividad. Nivel inicial–intermedio, presencial, 8 clases. Comisiones 2027: fechas a confirmar, preinscripción abierta. Detalle: /experto_ia_nivel_1
-2. Experto en IA · Nivel II. Agentes, asistentes personalizados, automatización y aplicación estratégica de IA. Intermedio–avanzado, laboratorio aplicado, 8 clases. Comisiones 2027: fechas a confirmar, preinscripción abierta. Detalle: /experto_ia_nivel_2
+1. Inteligencia Aplicada (IA) · Nivel I (antes "Experto en IA Nivel I"). Uso práctico de IA en el trabajo, los estudios, la creación de contenido y la productividad. Nivel inicial–intermedio, presencial, 8 clases. Comisiones 2027: fechas a confirmar, preinscripción abierta. Detalle: /experto_ia_nivel_1
+2. Inteligencia Operativa (IO) · Nivel II (antes "Experto en IA Nivel II"). Curso para aplicar la IA en procesos diarios y laborales: automatización, agentes e integración de herramientas. Intermedio–avanzado, laboratorio aplicado, 8 clases. Comisiones 2027: fechas a confirmar, preinscripción abierta. Detalle: /experto_ia_nivel_2
 3. Programador Experto con IA. Taller continuo de desarrollo de aplicaciones, webs, sistemas, bases de datos y automatizaciones con IA como copiloto. Jueves 18 a 22 h. Detalle: /programador_experto_ia
-4. Programador Teens con IA. Taller continuo para adolescentes: programación, videojuegos, diseño digital y proyectos con IA. Miércoles 14 a 16 h. Detalle: /programador_teens_ia
-5. Robótica Kids. Taller para chicos y chicas: robótica educativa, circuitos, programación, diseño 3D e IA. TEMPORADA DE VERANO 2027: inicia la primera semana de enero; días y horarios a confirmar (consultar por WhatsApp de capacitaciones). Detalle: /robotica_kids
-6. QGIS Inicial. Sistemas de Información Geográfica: visualización, edición, análisis y cartografía. 8 clases, presencial o virtual. Comisiones 2027: fechas a confirmar. Detalle: /qgis
+4. Programador Teens con IA. Taller continuo para adolescentes: programación, videojuegos, diseño digital y proyectos con IA. 2 horas por semana, día y horario a confirmar. Detalle: /programador_teens_ia
+5. Robótica Kids. Taller para chicos y chicas de 7 a 12 años: robótica educativa, circuitos, programación, diseño 3D e IA. TEMPORADA DE VERANO 2027: inicia la primera semana de enero; días y horarios a confirmar (consultar por WhatsApp de capacitaciones). Detalle: /robotica_kids
+6. Claude Master. Curso dedicado a Claude, del uso diario a la automatización y la programación. 8 clases en dos tramos de 4: Esencial y Técnico. Fechas 2027 a confirmar. Detalle: /capacitaciones#claude-master
 7. WeekClass · De 0 a Producción. Semana intensiva: de la idea a una solución funcional con IA, diseño, programación y automatización. Próximas ediciones 2027: fechas a confirmar. Detalle: /weekendclass
-8. Revit + Inteligencia Artificial. Modelado BIM, documentación técnica y optimización de proyectos de arquitectura. Comisiones 2027: fechas a confirmar. Detalle: /revit_ia
+8. Revit con Claude. Modelado BIM en Revit con Claude conectado al proyecto: consultas, reportes y documentación. 8 clases de 3 horas. Fechas 2027 a confirmar. Detalle: /capacitaciones#revit-claude
 9. Secretariado Odontológico Inteligente. Gestión de consultorios odontológicos con herramientas digitales e IA. Comisiones 2027: fechas a confirmar. Detalle: /secretariado_odontologico
 10. Secretariado Médico Inteligente. Gestión administrativa de clínicas y consultorios con IA. Comisiones 2027: fechas a confirmar. Detalle: /secretariado_medico
+11. Inteligencia Comercial (IC) con Claude. Para comercios: cuentas y caja, publicaciones y atención a clientes. 4 clases, presencial en el CeCIP o virtual. Fechas 2027 a confirmar. Detalle: /capacitaciones#inteligencia-comercial
+QGIS no se dicta en 2027.
 
 También hay capacitación in company para equipos, instituciones y empresas, con contenidos adaptados.
 Los precios de los cursos no están publicados: para valores e inscripción se consulta por WhatsApp de capacitaciones.
