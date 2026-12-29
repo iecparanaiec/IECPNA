@@ -98,21 +98,6 @@
       "position": 7,
       "item": {
         "@type": "Course",
-        "name": "Robótica Kids",
-        "url": "https://www.iec-ia.com.ar/robotica_kids.html",
-        "description": "Robótica educativa, circuitos, programación, diseño 3D e Inteligencia Artificial en un espacio creativo para aprender con desafíos y proyectos.",
-        "provider": {
-          "@type": "EducationalOrganization",
-          "name": "IEC · Instituto privado en Economía del Conocimiento",
-          "sameAs": "https://www.iec-ia.com.ar/"
-        }
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 8,
-      "item": {
-        "@type": "Course",
         "name": "Revit con Claude",
         "url": "https://www.iec-ia.com.ar/capacitaciones#revit-claude",
         "description": "Modelá en Revit y trabajá con Claude conectado a tu proyecto: consultá el modelo, armá reportes y agilizá la documentación con lenguaje cotidiano.",
@@ -125,7 +110,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 9,
+      "position": 8,
       "item": {
         "@type": "Course",
         "name": "Secretariado Odontológico Inteligente",
@@ -140,7 +125,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 10,
+      "position": 9,
       "item": {
         "@type": "Course",
         "name": "Secretariado Médico Inteligente",

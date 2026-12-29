@@ -18,7 +18,6 @@
     { "source": "/experto_ia_nivel_2", "destination": "/experto_ia_nivel_2.html" },
     { "source": "/programador_experto_ia", "destination": "/programador_experto_ia.html" },
     { "source": "/programador_teens_ia", "destination": "/programador_teens_ia.html" },
-    { "source": "/robotica_kids", "destination": "/robotica_kids.html" },
     { "source": "/qgis", "destination": "/qgis.html" },
     { "source": "/revit_ia", "destination": "/revit_ia.html" },
     { "source": "/secretariado_odontologico", "destination": "/secretariado_odontologico.html" },
@@ -34,6 +33,8 @@
     { "source": "/claude_canva_presentacion", "destination": "/claude_canva_presentacion.html" }
   ],
   "redirects": [
+    { "source": "/robotica_kids", "destination": "/capacitaciones", "permanent": false },
+    { "source": "/robotica_kids.html", "destination": "/capacitaciones", "permanent": false },
     { "source": "/weekendclass", "destination": "/capacitaciones", "permanent": false },
     { "source": "/weekendclass.html", "destination": "/capacitaciones", "permanent": false },
     { "source": "/mundo", "destination": "/campus", "permanent": false },

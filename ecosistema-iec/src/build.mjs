@@ -124,7 +124,7 @@ const FOOTER = `
             <li><a href="/capacitaciones">Todas las capacitaciones</a></li>
             <li><a href="/capacitaciones?area=ia">Inteligencia Artificial</a></li>
             <li><a href="/capacitaciones?area=programacion">Programación</a></li>
-            <li><a href="/capacitaciones?area=chicos">Robótica, teens y kids</a></li>
+            <li><a href="/capacitaciones?area=chicos">Programación para adolescentes</a></li>
           </ul>
         </div>
         <div>
