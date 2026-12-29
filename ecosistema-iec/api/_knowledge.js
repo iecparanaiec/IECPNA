@@ -22,7 +22,7 @@ IMPORTANTE: las comisiones 2026 ya terminaron o están en curso. Está abierta l
 5. Claude Master. Curso dedicado a Claude, del uso diario a la automatización y la programación. 8 clases en dos tramos de 4: Esencial y Técnico. Miércoles de 15 a 17 h. Inicios 2027: 3 de marzo, 5 de mayo, 4 de agosto y 29 de septiembre. Detalle: /capacitaciones#claude-master
 6. Revit con Claude. Modelado BIM en Revit con Claude conectado al proyecto: consultas, reportes y documentación. 8 clases de 3 horas, martes de 13 a 16 h. Inicios 2027: 2 de marzo, 27 de abril, 3 de agosto y 28 de septiembre. Detalle: /capacitaciones#revit-claude
 7. Secretariado Médico Inteligente. Gestión administrativa de clínicas y consultorios con IA. Lunes de 13 a 15 h. Inicios 2027: 1 de marzo, 26 de abril, 2 de agosto y 4 de octubre. Detalle: /secretariado_medico
-8. Inteligencia Comercial (IC) con Claude. Para comercios: cuentas y caja, publicaciones y atención a clientes. 4 clases, presencial en el CeCIP o virtual. Virtual: miércoles de 13 a 15 h, desde el 3 de marzo, con ocho comisiones en el año. Presencial en el CeCIP: días y horarios a confirmar. Detalle: /capacitaciones#inteligencia-comercial
+8. Inteligencia Comercial (IC) con Claude. Para comercios: cuentas y caja, publicaciones y atención a clientes. 4 clases, presencial en el aula del IEC o virtual en vivo, miércoles de 13 a 15 h, desde el 3 de marzo, con ocho comisiones en el año. Detalle: /capacitaciones#inteligencia-comercial
 QGIS, la WeekClass, Robótica Kids y el Secretariado Odontológico no se dictan en 2027.
 
 También hay capacitación in company para equipos, instituciones y empresas, con contenidos adaptados.
