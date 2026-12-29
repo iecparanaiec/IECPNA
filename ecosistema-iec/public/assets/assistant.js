@@ -32,7 +32,6 @@
     { k: ["dónde", "donde", "dirección", "ubic", "inscrib", "contact", "whatsapp", "precio", "cuesta", "valor"], a: "Estamos en Gualeguaychú 449, Paraná. Para inscripciones y valores de los cursos escribinos al WhatsApp de capacitaciones; para empresas, al de Inteligencia Operativa. [WhatsApp cursos](" + WA_CURSOS + ") [Contacto](/contacto)" },
     { k: ["qgis", "revit", "bim", "arquitect", "mapa"], a: "En 2027 dictamos Revit con Claude: 8 clases de 3 horas, con fechas a confirmar. QGIS no se dicta este año. [Revit con Claude](/capacitaciones#revit-claude) [Reservar](" + WA_CURSOS + ")" },
     { k: ["odont", "médic", "medic", "secretar", "salud", "consultorio"], a: "Secretariado Odontológico Inteligente y Secretariado Médico Inteligente tendrán nuevas comisiones en 2027, con fechas a confirmar. Reservá tu lugar y te avisamos primero. [Ver capacitaciones](/capacitaciones?area=salud) [Reservar](" + WA_CURSOS + ")" },
-    { k: ["weekclass", "intensiv", "semana"], a: "La WeekClass De 0 a Producción es una semana intensiva: de la idea a una solución funcional con IA. Las próximas ediciones 2027 tienen fechas a confirmar. [Ver WeekClass](/weekendclass) [Reservar](" + WA_CURSOS + ")" },
     { k: ["confían", "confian", "clientes", "casos"], a: "Trabajamos con Mutual Eco, el Instituto Bioquímico Privado, SIL, CeCIP, American English Institute, Dr Tecno, Aroma, Unimédica, FEMER, la Municipalidad de Paraná, la Mutual Entrerriana 16 de Septiembre, el Polo Tecnológico Paraná y más. [Ver casos](/confian)" },
   ];
 

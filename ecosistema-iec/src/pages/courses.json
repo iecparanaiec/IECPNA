@@ -1,19 +1,157 @@
-
-  {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Capacitaciones IEC 2026",
-    "itemListElement": [
-      {"@type":"ListItem","position":1,"item":{"@type":"Course","name":"Experto en IA · Nivel I","url":"https://www.iec-ia.com.ar/experto_ia_nivel_1.html","description":"Formación inicial para usar Inteligencia Artificial de manera práctica en el trabajo, los estudios y la productividad diaria.","provider":{"@type":"EducationalOrganization","name":"IEC · Instituto privado en Economía del Conocimiento","sameAs":"https://www.iec-ia.com.ar/"}}},
-      {"@type":"ListItem","position":2,"item":{"@type":"Course","name":"Experto en IA · Nivel II","url":"https://www.iec-ia.com.ar/experto_ia_nivel_2.html","description":"Agentes, asistentes personalizados, automatización y aplicación estratégica de IA en proyectos profesionales.","provider":{"@type":"EducationalOrganization","name":"IEC · Instituto privado en Economía del Conocimiento","sameAs":"https://www.iec-ia.com.ar/"}}},
-      {"@type":"ListItem","position":3,"item":{"@type":"Course","name":"Programador Experto con IA","url":"https://www.iec-ia.com.ar/programador_experto_ia.html","description":"Desarrollo de aplicaciones, webs, sistemas y automatizaciones con IA como copiloto de programación.","provider":{"@type":"EducationalOrganization","name":"IEC · Instituto privado en Economía del Conocimiento","sameAs":"https://www.iec-ia.com.ar/"}}},
-      {"@type":"ListItem","position":4,"item":{"@type":"Course","name":"Programador Teens con IA","url":"https://www.iec-ia.com.ar/programador_teens_ia.html","description":"Programación, videojuegos y diseño digital para adolescentes, con IA como asistente.","provider":{"@type":"EducationalOrganization","name":"IEC · Instituto privado en Economía del Conocimiento","sameAs":"https://www.iec-ia.com.ar/"}}},
-      {"@type":"ListItem","position":5,"item":{"@type":"Course","name":"Robótica Kids","url":"https://www.iec-ia.com.ar/robotica_kids.html","description":"Robótica educativa, circuitos, programación, diseño 3D e IA para chicos y chicas.","provider":{"@type":"EducationalOrganization","name":"IEC · Instituto privado en Economía del Conocimiento","sameAs":"https://www.iec-ia.com.ar/"}}},
-      {"@type":"ListItem","position":6,"item":{"@type":"Course","name":"QGIS Inicial","url":"https://www.iec-ia.com.ar/qgis.html","description":"Uso autónomo de QGIS para visualización, edición, análisis y producción cartográfica.","provider":{"@type":"EducationalOrganization","name":"IEC · Instituto privado en Economía del Conocimiento","sameAs":"https://www.iec-ia.com.ar/"}}},
-      {"@type":"ListItem","position":7,"item":{"@type":"Course","name":"WeekClass · De 0 a Producción","url":"https://www.iec-ia.com.ar/weekendclass.html","description":"Semana intensiva: de la idea a una solución funcional con IA, diseño, programación y automatización.","provider":{"@type":"EducationalOrganization","name":"IEC · Instituto privado en Economía del Conocimiento","sameAs":"https://www.iec-ia.com.ar/"}}},
-      {"@type":"ListItem","position":8,"item":{"@type":"Course","name":"Revit + Inteligencia Artificial","url":"https://www.iec-ia.com.ar/revit_ia.html","description":"Modelado BIM, documentación técnica y optimización de proyectos con Revit e IA.","provider":{"@type":"EducationalOrganization","name":"IEC · Instituto privado en Economía del Conocimiento","sameAs":"https://www.iec-ia.com.ar/"}}},
-      {"@type":"ListItem","position":9,"item":{"@type":"Course","name":"Secretariado Odontológico Inteligente","url":"https://www.iec-ia.com.ar/secretariado_odontologico.html","description":"Gestión integral de consultorios odontológicos con herramientas digitales e IA.","provider":{"@type":"EducationalOrganization","name":"IEC · Instituto privado en Economía del Conocimiento","sameAs":"https://www.iec-ia.com.ar/"}}},
-      {"@type":"ListItem","position":10,"item":{"@type":"Course","name":"Secretariado Médico Inteligente","url":"https://www.iec-ia.com.ar/secretariado_medico.html","description":"Gestión administrativa de clínicas y consultorios con IA y automatización.","provider":{"@type":"EducationalOrganization","name":"IEC · Instituto privado en Economía del Conocimiento","sameAs":"https://www.iec-ia.com.ar/"}}}
-    ]
-  }
-  
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Capacitaciones IEC 2027",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "Course",
+        "name": "IA · Inteligencia Aplicada · Nivel I",
+        "url": "https://www.iec-ia.com.ar/experto_ia_nivel_1.html",
+        "description": "Aprendé a usar Inteligencia Artificial desde cero y aplicala en tu trabajo, tus estudios o tu emprendimiento. No necesitás conocimientos técnicos.",
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "IEC · Instituto privado en Economía del Conocimiento",
+          "sameAs": "https://www.iec-ia.com.ar/"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "Course",
+        "name": "IO · Inteligencia Operativa · Nivel II",
+        "url": "https://www.iec-ia.com.ar/experto_ia_nivel_2.html",
+        "description": "Aprendé a aplicar correctamente la Inteligencia Artificial en tus procesos diarios y laborales. Pasá de usar herramientas sueltas a tener procesos que funcionan.",
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "IEC · Instituto privado en Economía del Conocimiento",
+          "sameAs": "https://www.iec-ia.com.ar/"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+        "@type": "Course",
+        "name": "Claude Master",
+        "url": "https://www.iec-ia.com.ar/capacitaciones#claude-master",
+        "description": "Un curso dedicado por completo a Claude: empezá por el uso diario y, si querés ir más lejos, seguí con automatización y programación.",
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "IEC · Instituto privado en Economía del Conocimiento",
+          "sameAs": "https://www.iec-ia.com.ar/"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "item": {
+        "@type": "Course",
+        "name": "IC · Inteligencia Comercial con Claude",
+        "url": "https://www.iec-ia.com.ar/capacitaciones#inteligencia-comercial",
+        "description": "Poné a Claude a trabajar en tu comercio: ordená tus cuentas, creá tus publicaciones y respondé mejor a tus clientes, con los datos de tu propio negocio.",
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "IEC · Instituto privado en Economía del Conocimiento",
+          "sameAs": "https://www.iec-ia.com.ar/"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 5,
+      "item": {
+        "@type": "Course",
+        "name": "Programador Experto con IA",
+        "url": "https://www.iec-ia.com.ar/programador_experto_ia.html",
+        "description": "Taller práctico de desarrollo de aplicaciones, páginas web, sistemas, bases de datos y automatizaciones usando Inteligencia Artificial como copiloto de programación.",
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "IEC · Instituto privado en Economía del Conocimiento",
+          "sameAs": "https://www.iec-ia.com.ar/"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 6,
+      "item": {
+        "@type": "Course",
+        "name": "Programador Teens con IA",
+        "url": "https://www.iec-ia.com.ar/programador_teens_ia.html",
+        "description": "Una experiencia para adolescentes donde aprenden programación, videojuegos, diseño digital y creación de proyectos usando IA como asistente.",
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "IEC · Instituto privado en Economía del Conocimiento",
+          "sameAs": "https://www.iec-ia.com.ar/"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 7,
+      "item": {
+        "@type": "Course",
+        "name": "Robótica Kids",
+        "url": "https://www.iec-ia.com.ar/robotica_kids.html",
+        "description": "Robótica educativa, circuitos, programación, diseño 3D e Inteligencia Artificial en un espacio creativo para aprender con desafíos y proyectos.",
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "IEC · Instituto privado en Economía del Conocimiento",
+          "sameAs": "https://www.iec-ia.com.ar/"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 8,
+      "item": {
+        "@type": "Course",
+        "name": "Revit con Claude",
+        "url": "https://www.iec-ia.com.ar/capacitaciones#revit-claude",
+        "description": "Modelá en Revit y trabajá con Claude conectado a tu proyecto: consultá el modelo, armá reportes y agilizá la documentación con lenguaje cotidiano.",
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "IEC · Instituto privado en Economía del Conocimiento",
+          "sameAs": "https://www.iec-ia.com.ar/"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 9,
+      "item": {
+        "@type": "Course",
+        "name": "Secretariado Odontológico Inteligente",
+        "url": "https://www.iec-ia.com.ar/secretariado_odontologico.html",
+        "description": "Gestión integral de consultorios odontológicos: turnos, atención al paciente, documentación, comunicación y automatización administrativa con herramientas digitales e Inteligencia Artificial.",
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "IEC · Instituto privado en Economía del Conocimiento",
+          "sameAs": "https://www.iec-ia.com.ar/"
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 10,
+      "item": {
+        "@type": "Course",
+        "name": "Secretariado Médico Inteligente",
+        "url": "https://www.iec-ia.com.ar/secretariado_medico.html",
+        "description": "Capacitación para clínicas, centros médicos y consultorios con Inteligencia Artificial, herramientas digitales y automatización de procesos administrativos.",
+        "provider": {
+          "@type": "EducationalOrganization",
+          "name": "IEC · Instituto privado en Economía del Conocimiento",
+          "sameAs": "https://www.iec-ia.com.ar/"
+        }
+      }
+    }
+  ]
+}

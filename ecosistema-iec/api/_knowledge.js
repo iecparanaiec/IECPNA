@@ -21,12 +21,11 @@ IMPORTANTE: las comisiones 2026 ya terminaron o están en curso. Está abierta l
 4. Programador Teens con IA. Taller continuo para adolescentes: programación, videojuegos, diseño digital y proyectos con IA. 2 horas por semana, día y horario a confirmar. Detalle: /programador_teens_ia
 5. Robótica Kids. Taller para chicos y chicas de 7 a 12 años: robótica educativa, circuitos, programación, diseño 3D e IA. TEMPORADA DE VERANO 2027: inicia la primera semana de enero; días y horarios a confirmar (consultar por WhatsApp de capacitaciones). Detalle: /robotica_kids
 6. Claude Master. Curso dedicado a Claude, del uso diario a la automatización y la programación. 8 clases en dos tramos de 4: Esencial y Técnico. Fechas 2027 a confirmar. Detalle: /capacitaciones#claude-master
-7. WeekClass · De 0 a Producción. Semana intensiva: de la idea a una solución funcional con IA, diseño, programación y automatización. Próximas ediciones 2027: fechas a confirmar. Detalle: /weekendclass
-8. Revit con Claude. Modelado BIM en Revit con Claude conectado al proyecto: consultas, reportes y documentación. 8 clases de 3 horas. Fechas 2027 a confirmar. Detalle: /capacitaciones#revit-claude
-9. Secretariado Odontológico Inteligente. Gestión de consultorios odontológicos con herramientas digitales e IA. Comisiones 2027: fechas a confirmar. Detalle: /secretariado_odontologico
-10. Secretariado Médico Inteligente. Gestión administrativa de clínicas y consultorios con IA. Comisiones 2027: fechas a confirmar. Detalle: /secretariado_medico
-11. Inteligencia Comercial (IC) con Claude. Para comercios: cuentas y caja, publicaciones y atención a clientes. 4 clases, presencial en el CeCIP o virtual. Fechas 2027 a confirmar. Detalle: /capacitaciones#inteligencia-comercial
-QGIS no se dicta en 2027.
+7. Revit con Claude. Modelado BIM en Revit con Claude conectado al proyecto: consultas, reportes y documentación. 8 clases de 3 horas. Fechas 2027 a confirmar. Detalle: /capacitaciones#revit-claude
+8. Secretariado Odontológico Inteligente. Gestión de consultorios odontológicos con herramientas digitales e IA. Comisiones 2027: fechas a confirmar. Detalle: /secretariado_odontologico
+9. Secretariado Médico Inteligente. Gestión administrativa de clínicas y consultorios con IA. Comisiones 2027: fechas a confirmar. Detalle: /secretariado_medico
+10. Inteligencia Comercial (IC) con Claude. Para comercios: cuentas y caja, publicaciones y atención a clientes. 4 clases, presencial en el CeCIP o virtual. Fechas 2027 a confirmar. Detalle: /capacitaciones#inteligencia-comercial
+QGIS y la WeekClass no se dictan en 2027.
 
 También hay capacitación in company para equipos, instituciones y empresas, con contenidos adaptados.
 Los precios de los cursos no están publicados: para valores e inscripción se consulta por WhatsApp de capacitaciones.

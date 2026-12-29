@@ -20,7 +20,6 @@
     { "source": "/programador_teens_ia", "destination": "/programador_teens_ia.html" },
     { "source": "/robotica_kids", "destination": "/robotica_kids.html" },
     { "source": "/qgis", "destination": "/qgis.html" },
-    { "source": "/weekendclass", "destination": "/weekendclass.html" },
     { "source": "/revit_ia", "destination": "/revit_ia.html" },
     { "source": "/secretariado_odontologico", "destination": "/secretariado_odontologico.html" },
     { "source": "/secretariado_medico", "destination": "/secretariado_medico.html" },
@@ -35,6 +34,8 @@
     { "source": "/claude_canva_presentacion", "destination": "/claude_canva_presentacion.html" }
   ],
   "redirects": [
+    { "source": "/weekendclass", "destination": "/capacitaciones", "permanent": false },
+    { "source": "/weekendclass.html", "destination": "/capacitaciones", "permanent": false },
     { "source": "/mundo", "destination": "/campus", "permanent": false },
     { "source": "/cursos.html", "destination": "/capacitaciones", "permanent": true },
     { "source": "/cursos", "destination": "/capacitaciones", "permanent": true },
