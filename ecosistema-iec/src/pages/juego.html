@@ -1,0 +1,40 @@
+---
+title: ¡Que pase el que sigue! | El juego de IECCON
+ogTitle: ¡Que pase el que sigue! ¿Cuántas órdenes aguantás?
+description: Sos administrativo en una empresa de salud y la fila no para de crecer. Jugá los 10 niveles y descubrí cómo cambia el trabajo con un sistema integral con IA.
+path: /juego
+current: juego
+ogImage: /juego/og.jpg
+---
+<main id="main">
+  <style>
+    /* El juego ocupa la pantalla en celulares; el botón flotante y el asistente se ocultan para no tapar los controles */
+    .wa-float, .ai { display: none !important; }
+    .juego { padding: calc(var(--header-h) + 14px) 0 48px; }
+    .juego .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: clamp(24px, 5vw, 80px); align-items: center; }
+    .juego iframe { display: block; width: 100%; height: min(860px, calc(100svh - var(--header-h) - 44px)); min-height: 560px; border: 0; border-radius: 28px; background: #263133; }
+    .juego h1 { margin: 16px 0 18px; }
+    .juego__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    @media (max-width: 960px) {
+      .juego { padding-top: var(--header-h); }
+      .juego .wrap { grid-template-columns: minmax(0, 1fr); padding: 0; }
+      .juego__txt { order: 2; padding: 0 var(--gutter); }
+      .juego iframe { border-radius: 0; height: calc(100svh - var(--header-h)); min-height: 520px; }
+    }
+  </style>
+  <section class="juego">
+    <div class="wrap">
+      <div class="juego__txt">
+        <span class="eyebrow">El juego de IECCON</span>
+        <h1 class="display h-xl">¡Que pase <span class="text-gradient">el que sigue!</span></h1>
+        <p class="lead">Atendé la fila, cargá cada orden y no dejes que nadie pierda la paciencia. Son 10 niveles, cada vez más rápidos. En el 7 cambia todo.</p>
+        <p class="muted">Inspirado en un caso real de Inteligencia Operativa. Los personajes y las órdenes son ficticios.</p>
+        <div class="juego__cta">
+          <a class="btn" href="https://wa.me/5493434295937?text=Hola%20IECCON%2C%20jugu%C3%A9%20a%20Que%20pase%20el%20que%20sigue%20y%20quiero%20una%20demo" target="_blank" rel="noopener">Pedí tu demo {{arrow}}</a>
+          <a class="btn btn--ghost" href="/juego/app.html">Pantalla completa</a>
+        </div>
+      </div>
+      <iframe src="/juego/app.html" title="¡Que pase el que sigue!, juego de IECCON" allow="clipboard-write; autoplay"></iframe>
+    </div>
+  </section>
+</main>

@@ -18,6 +18,7 @@ const NAV = [
   ["quienes", "/quienes-somos", "Quiénes somos"],
   ["confian", "/confian", "Confían en nosotros"],
   ["novedades", "/novedades", "Novedades"],
+  ["juego", "/juego", "Juego"],
   ["contacto", "/contacto", "Contacto"],
 ];
 
@@ -175,7 +176,7 @@ function page(meta, main) {
   <meta property="og:url" content="${url}">
   <meta property="og:title" content="${meta.ogTitle || meta.title}">
   <meta property="og:description" content="${meta.description}">
-  <meta property="og:image" content="${SITE}/og-image.jpg">
+  <meta property="og:image" content="${SITE}${meta.ogImage || "/og-image.jpg"}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">

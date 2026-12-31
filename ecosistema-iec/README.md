@@ -15,6 +15,7 @@ Ecosistema IEC & Co+nexus · IEC, Instituto privado en Economía del Conocimient
   - `experto_ia_nivel_1.html` y demás: páginas de detalle de cada curso (del sitio anterior)
 - `api/chat.js`: función de Vercel que responde al asistente (Whattson) con Gemini, con streaming
 - `api/_knowledge.js`: información que usa el asistente (cursos, fechas, IO, equipo, contacto). **Actualizarla cuando cambien fechas o cursos.**
+- `public/juego/`: juego "¡Que pase el que sigue!" (`app.html`, un solo archivo) y su miniatura; la pestaña es `src/pages/juego.html`
 - `vercel.json`: URLs limpias y redirecciones de direcciones viejas
 
 ## Asistente de IA (Whattson, con Gemini)

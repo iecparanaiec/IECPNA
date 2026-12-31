@@ -12,6 +12,7 @@
     { "source": "/comercio", "destination": "/comercio.html" },
     { "source": "/novedades", "destination": "/novedades.html" },
     { "source": "/contacto", "destination": "/contacto.html" },
+    { "source": "/juego", "destination": "/juego.html" },
     { "source": "/fiestas", "destination": "/fiestas/index.html" },
     { "source": "/fiestas/metricas", "destination": "/fiestas/metricas.html" },
     { "source": "/experto_ia_nivel_1", "destination": "/experto_ia_nivel_1.html" },
